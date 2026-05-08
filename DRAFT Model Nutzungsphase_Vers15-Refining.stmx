@@ -1,0 +1,3660 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xmile version="1.0" xmlns="http://docs.oasis-open.org/xmile/ns/XMILE/v1.0" xmlns:isee="http://iseesystems.com/XMILE">
+	<header>
+		<smile version="1.0" namespace="std, isee"/>
+		<name>DRAFT Model Nutzungsphase_Vers15-Refining</name>
+		<uuid>d940d70f-203e-4ca8-a1e4-2133a9dea801</uuid>
+		<vendor>isee systems, inc.</vendor>
+		<product version="3.7.2" isee:build_number="3414" isee:saved_by_v1="true" lang="en">Stella Architect</product>
+	</header>
+	<sim_specs isee:sim_duration="1.5" isee:run_prefix="Run" isee:simulation_delay="0.003125" isee:restore_on_start="false" method="Euler" time_units="month" isee:instantaneous_flows="false" isee:ignore_module_errors="false" isee:strict_units="true" isee:loop_scores="false" isee:loop_exhaustive_allowed="1000">
+		<start>0</start>
+		<stop>480</stop>
+		<dt reciprocal="true">4</dt>
+	</sim_specs>
+	<isee:prefs saved_runs="15" keep="false" show_module_prefix="true" live_update_on_drag="true" show_restore_buttons="false" layer="model" isee:design="Deluxe Prev-Next Blue Green Pastel" isee:design_custom="false" interface_scale_ui="true" interface_max_page_width="10000" interface_max_page_height="10000" interface_min_page_width="0" interface_min_page_height="0" rerun_on_structure_change="false" rifp="true"/>
+	<isee:multiplayer_settings include_chat="true" allow_observers="false" advance_time_increment="1" max_advance_time_in_ms="0" model_stops_when_players_drop="false" observer_start_page="home_page" enabled="false"/>
+	<isee:time_formats default_format="Builtin">
+		<isee:time_format name="Builtin" type="adaptive"/>
+	</isee:time_formats>
+	<isee:number_format_extenders/>
+	<default_format precision="0.1"/>
+	<data>
+		<import enabled="false" frequency="on_demand" isee:overwrite="false" resource="P:/03_CircEEE CLD und SD-Model/in progress/ReferenceModeData-EEE-POM.csv"/>
+	</data>
+	<isee:sensi_specs_list active_index="0">
+		<isee:sensi_specs name="Sensitivity" method="sobol_sequence" runs="0"/>
+	</isee:sensi_specs_list>
+	<isee:optimizer_specs_list active_index="0">
+		<isee:optimizer_specs name="Optimization" method="Powell" use_additional_starts_file="false" additional_starts="0" report_interval="1" confidence_range="0" tolerance="0.1"/>
+	</isee:optimizer_specs_list>
+	<isee:payoff_specs_list>
+		<isee:payoff_specs name="Payoff"/>
+	</isee:payoff_specs_list>
+	<model_units>
+		<unit name="Dimensionless">
+			<eqn>1</eqn>
+			<alias>dmnl</alias>
+			<alias>unitless</alias>
+			<alias>fraction</alias>
+		</unit>
+		<unit name="People">
+			<eqn/>
+			<alias>person</alias>
+			<alias>persons</alias>
+		</unit>
+		<unit name="Liters">
+			<eqn/>
+			<alias>l</alias>
+			<alias>liter</alias>
+		</unit>
+		<unit name="Kilograms">
+			<eqn/>
+			<alias>kg</alias>
+			<alias>kilogram</alias>
+		</unit>
+		<unit name="Months">
+			<eqn/>
+			<alias>mo</alias>
+			<alias>month</alias>
+		</unit>
+	</model_units>
+	<model>
+		<variables>
+			<aux name="EEE in use\nper capita">
+				<doc>calculates current ownership level
+
+products per person:
+
+adult:
+smartphone
+laptop
+TV
+Coffee Maker
+Vacuum Cleaner
+Washing Machine
+Headphones
+Mixer (hand held or upright)
+(8)
+
+child:
+battery powered toy (x2)
+Headphones
+music box
+(4)
+
+
+amount of adults in population:
+70 Mio (*8)
+ 
+Amount of children in population
+10 Mio (*4)
+
+total number of products in population:
+600 Mio
+
+average number of products per capita:
+7,5</doc>
+				<eqn>total_EEE_in_active_use/population</eqn>
+				<units>product/person</units>
+			</aux>
+			<stock name="EEE\nawaiting\ndisposal">
+				<eqn>0</eqn>
+				<inflow>functional_to_discard_rate</inflow>
+				<inflow>&quot;non-functional_to_discard_rate&quot;</inflow>
+				<inflow>eventual_discard_after_hoarding_rate</inflow>
+				<inflow>failed_repair_to_discard_rate</inflow>
+				<inflow>second_use_not_sold</inflow>
+				<inflow>dead_stock_to_disposal_rate</inflow>
+				<outflow>illegal_discard_rate</outflow>
+				<outflow>&quot;collection_rate_(legal_discard)&quot;</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="purchase rate">
+				<doc>At equilibrium:
+purchase_rate ≈ malfunctioning_discard_rate + preferential_obsolescence_discard_rate + failed_repair_to_discard_rate
+</doc>
+				<eqn>MIN(population*gap_closing_acquisition, EEE_on_market/order_fulfilment_time)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="functional to\ndiscard rate">
+				<eqn>MAX(0, &quot;EEE_out_of_use_functional-3&quot;*fraction_to_discard_functional*decision_processing_rate_functional)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="population">
+				<doc>Achtung! Total Population, nicht Population, die auch Geräte besitzt bzw. kaufen kann.  (VARIABLEN ERGÄNZEN)
+
+Besitz des ersten Tablets, ca. 9-11 Jahre
+erstes Smartphone, ca. 12-15 Jahre
+
+
+Anteil Bevölkerung an 9-11  ca. 820 000
+bzw. 12-15 Jährigen: ca. 780 000
+
+zu detailliert? Müsste Erhebungen für mehrere Altergruppen geben, aber zumindest Anteil von für den Kauf zu jungen Menschen müsste rausgerechnet werden
+--&gt; Bevölkerung 2025 0-12 Jahre (12 weil Mitte Besitz Tablet/Besitz Smartphone) = 9,2 Mio (von 83,4 Mio)
+
+(Quelle: Destatis Bevölkerung 2025)</doc>
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>61500000,61500000,61500000,61500000,61500000,61500000,61500000,61500000,61500000,61500000,61500000,61500000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61300000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61000000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61100000,61200000,61200000,61200000,61200000,61200000,61200000,61200000,61200000,61200000,61200000,61200000,61700000,61700000,61700000,61700000,61700000,61700000,61700000,61700000,61700000,61700000,61700000,62680000,62680000,62680000,62680000,62680000,62680000,62680000,62680000,62680000,62680000,62680000,62680000,63000000,79750000,79750000,79750000,79750000,79750000,79750000,79750000,79750000,79750000,79750000,79750000,80270000,80270000,80270000,80270000,80270000,80270000,80270000,80270000,80270000,80270000,80270000,80270000,80875000,80875000,80975000,80975000,80975000,80975000,80975000,80975000,80975000,80975000,80975000,80975000,81340000,81340000,81340000,81340000,81340000,81340000,81340000,81340000,81340000,81340000,81340000,81340000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81540000,81817000,81817000,81817000,81817000,81817000,81817000,81817000,81817000,81817000,81817000,81817000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82160000,82160000,82160000,82160000,82160000,82160000,82160000,82160000,82160000,82160000,82160000,82160000,82260000,82260000,82260000,82260000,82260000,82260000,82260000,82260000,82260000,82260000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82540000,82540000,82540000,82540000,82540000,82540000,82540000,82540000,82540000,82540000,82540000,82540000,82530000,82530000,82530000,82530000,82530000,82530000,82530000,82530000,82530000,82530000,82530000,82530000,82500000,82500000,82500000,82500000,82500000,82500000,82500000,82500000,82500000,82500000,82500000,82500000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82440000,82300000,82300000,82300000,82300000,82300000,82300000,82300000,82300000,82300000,82300000,82300000,82300000,82200000,82200000,82200000,82200000,82200000,82200000,82200000,82200000,82200000,82200000,82200000,82200000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,82000000,81800000,81800000,81800000,81800000,81800000,81800000,81800000,81800000,81800000,81800000,81800000,81800000,81750000,81750000,81750000,81750000,81750000,81750000,81750000,81750000,81750000,81750000,81750000,81750000,80300000,80300000,80300000,80300000,80300000,80300000,80300000,80300000,80300000,80300000,80300000,80300000,80520000,80520000,80520000,80520000,80520000,80520000,80520000,80520000,80520000,80520000,80520000,80520000,80767000,80767000,80767000,80767000,80767000,80767000,80767000,80767000,80767000,80767000,80767000,80767000,81197000,81197000,81197000,81197000,81197000,81197000,81197000,81197000,81197000,81197000,81197000,81197000,82175000,82175000,82175000,82175000,82175000,82175000,82175000,82175000,82175000,82175000,82175000,82175000,82521000,82521000,82521000,82521000,82521000,82521000,82521000,82521000,82521000,82521000,82521000,82521000,82792000,82792000,82792000,82792000,82792000,82792000,82792000,82792000,82792000,82792000,82792000,82792000,83020000,83020000,83020000,83020000,83020000,83020000,83020000,83020000,83020000,83020000,83020000,83020000,83166000,83166000,83166000,83166000,83166000,83166000,83166000,83166000,83166000,83166000,83166000,83166000,83155000,83155000,83155000,83155000,83155000,83155000,83155000,83155000,83155000,83155000,83155000,83155000,83237000,83237000,83237000,83237000,83237000,83237000,83237000,83237000,83237000,83237000,83237000,83237000,84358000,84358000,84358000,84358000</ypts>
+				</gf>
+				<units>person</units>
+			</aux>
+			<stock name="EEE on market">
+				<doc>monthly replacement demand (2,81 Million) * Order Fulfilment time (1,5 months)
+</doc>
+				<eqn>4220000</eqn>
+				<inflow>production_rate</inflow>
+				<outflow>purchase_rate</outflow>
+				<outflow>replacement_purchase_rate</outflow>
+				<outflow>EEE_turning_to_dead_stock_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<aux name="average time of early replacement">
+				<eqn>average_technical_product_life_time*&quot;expected_product_life_time_(fraction_of_average_technical_product_life_time)&quot;</eqn>
+				<units>month</units>
+			</aux>
+			<flow name="production rate">
+				<doc>
+production rate dependent on material availability (constraints) and demand (captured in indicated production rate)
+
+
+When materials are abundant: material_availability_ratio = 1, production = indicated demand
+When materials are scarce: material_availability_ratio &lt; 1, production is throttled proportionally
+indicated_production_rate is now a meaningful standalone variable (answers &quot;what would production be without material constraints?&quot;) — it IS used as an input in two places: material_availability_ratio and production_rate</doc>
+				<eqn>indicated_production_rate*material_availability_ratio</eqn>
+				<units>product/month</units>
+			</flow>
+			<stock name="EEE\nin repair">
+				<eqn>0</eqn>
+				<inflow>to_repair_rate</inflow>
+				<inflow>eventual_repair_after_hoarding_rate</inflow>
+				<outflow>repair_completion_rate</outflow>
+				<outflow>EEE_repaired_for_second_use_rate</outflow>
+				<outflow>failed_repair_to_discard_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="repair\ncompletion\nrate">
+				<eqn>total_repair_completion_rate*fraction_of_successful_repair*fraction_staying_with_first_user</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="average\nrepair time">
+				<eqn>0.5</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="fraction of\nsuccessful repair">
+				<eqn>0.75</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="total repair\ncompletion rate">
+				<eqn>EEE_in_repair/average_repair_time</eqn>
+				<units>product/month</units>
+			</aux>
+			<flow name="failed repair to\ndiscard rate">
+				<eqn>total_repair_completion_rate*(1-fraction_of_successful_repair)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="decision time\nnonfunctional">
+				<doc>not in use EEE stay in &quot;hoarding&quot; for 2 weeks before a final decision is made (repair/discard) or no decision is made and EEE go into hoarding stock
+
+
+
+(Studies show e-waste sits at home 2-5+ years on average before disposal. --&gt; SOURCE?)</doc>
+				<eqn>3</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="desired EEE\nper capita">
+				<doc>shows level of equipment an individual currently strives for
+
+desired EEE per capita given in numbers = abstraction of average equipment of a person with the several EEE products that is considered a &quot;must&quot;, e.g. smartphone, tablet, electric kettle etc. (minimum could be 5 EEE where max could be assumed at 20 considering ICT, core wearables, smart home appliances, work and private equipment
+
+BUT! the Reference data only accounts for the seven product groups identified in the hot spot analysis (AP 1), not all EEE in the world, so desired EEE per capita would need to be much lower, e.g. max 12 (assuming work phone , private phone, 5 LEDs, a Flat Panel TV, a notebook and a tablet, washing machine and dish washer)
+
+this is then a static number of EEE that does not change with market dynamics, living standards etc, necessary to model the dynamic, that makes the desired number of EEE per capita go up
+--&gt;MODELING INFO:
+TIME in the equation is needed to be able to move away from a constant to a behaviour over time in the desired EEE per capita, then a graphical function needs to be added
+
+
+
+INFO: 
+consumption levels
+--&gt; possible to intentionally model a lower saturation level (at hardcoded 5 products per person), could be useful for policy analysis regarding consumption reduction
+
+</doc>
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="25"/>
+					<ypts>2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1.67,1.67,1.67,1.67,1.67,1.79,1.79,1.79,1.79,1.79,1.79,1.79,1.79,1.80571428571429,1.82142857142857,1.83714285714286,1.85285714285714,1.86857142857143,1.88428571428571,1.9,1.96,2.02,2.02,2.02,2.02,2.02,2.02,2.03714285714286,2.05428571428571,2.07142857142857,2.08857142857143,2.10571428571429,2.12285714285714,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.14,2.17,2.2,2.23,2.26,2.32,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.38,2.404,2.428,2.452,2.476,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.524,2.548,2.572,2.596,2.62,2.68,2.7,2.7,2.7,2.7,2.71,2.71,2.72,2.72,2.72,2.72,2.72,2.72,2.73,2.73,2.73,2.74,2.74,2.74,2.74,2.74,2.74,2.74,2.74,2.75,2.75,2.75,2.75,2.76,2.76,2.76,2.76,2.78,2.78,2.78,2.78,2.78,2.78,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.86,2.92,2.98,3.04,3.1,3.1,3.1,3.1,3.1,3.15,3.2,3.2,3.3,3.35,3.4,3.45,3.5,3.55,3.6,3.65,3.75,3.85,3.9,4,4.15,4.29,4.345,4.4,4.44,4.48,4.52,4.58,4.88,5,5.12,5.2,5.28,5.36,5.48,5.6,5.6,5.6,5.63666666666667,5.67333333333333,5.71,5.77,5.83,5.89,6.07,6.13,6.19,6.23,6.27,6.31,6.37,6.43,6.43,6.43,6.43,6.43,6.43,6.49,6.55,6.55,6.67,6.67,6.67,6.79,6.79,6.79,6.79,6.9,6.9,7.02,7.02,7.02,7.14,7.14,7.26,7.26,7.38,7.38,7.38,7.5,7.5,7.5,7.56,7.62,7.62,7.62,7.62,7.68,7.74,7.74,7.74,7.78,7.82,7.86,7.92,7.98,7.98,7.98,8.04,8.1,8.1,8.1,8.1,8.155,8.21,8.21,8.21,8.21,8.21,8.21,8.21,8.21,8.21,8.21,8.25,8.29,8.33,8.33,8.33,8.33,8.33,8.39,8.45,8.45,8.45,8.45,8.45,8.45,8.51,8.57,8.57,8.57,8.57,8.63,8.69,8.69,8.69,8.69,8.69,8.69,8.75,8.81,8.81,8.81,8.87,8.93,8.93,8.93,8.93,8.99,9.05,9.05,9.05,9.05,9.05,9.05,9.05,9.05,9.05,9.17,9.17,9.17,9.29,9.29,9.29,9.345,9.4,9.4,9.4,9.52,9.52,9.64,9.64,9.76,9.82,9.88,9.88,9.88,10,10,10.12,10.12,10.24,10.24,10.24,10.36,10.36,10.48,10.54,10.6,10.6,10.6,10.71,10.71,10.95,11.01,11.31,11.31,11.43,11.43,11.43,11.55,11.55,11.67,11.67,11.67,11.71,11.75,11.9,11.96,12.02,12.08,12.14,12.14,12.14,12.26,12.26,12.26,12.26,12.26,12.284,12.308,12.332,12.356,12.38,12.38,12.38,12.44,12.5,12.5,12.5,12.5,12.5,12.5,12.56,12.62,12.62,12.62,12.62,12.62,12.74,12.74,12.74,12.78,12.82,12.86,12.86,12.86,12.86,12.86,12.86,12.98,12.98,12.98,12.98,13.04,13.21,13.27,13.45,13.45,13.45,13.45,13.45,13.57,13.63,13.81,13.81,13.81,14.05,14.05,14.05,14.05,14.17,14.216,14.262,14.308,14.354,14.52,14.64,14.76,14.82,15.24,15.24,15.24,15.48,15.48,15.6,15.6,15.71,15.75,15.79,15.95,16.01,16.31,16.31,16.43,16.49,16.55,16.59,16.63,16.67,16.67,16.67,16.73,16.9,16.9,16.9,16.9,16.9,17.98</ypts>
+				</gf>
+				<units>product/person</units>
+			</aux>
+			<aux name="EEE gap per capita">
+				<doc>gap shows how many EEE an individual would need to buy to reach the desired level of equipment with e-products (e.g. looking to have a TV in the kitchen and the living room, therefore needs to buy a second TV: desired EEE in the individual household overall 12, present: 11, gap: 1) 
+
+the lower the gap, the higher the equipment of the individual</doc>
+				<eqn>desired_EEE_per_capita-EEE_in_use_per_capita</eqn>
+				<units>product/person</units>
+			</aux>
+			<aux name="aquisition adjustment time">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="100"/>
+					<ypts>34.3,34.05,33.8,33.8,33.8,33.8,33.8,33.8,33.55,33.3,33.3,33.3,33.3,33.3,33.3,33.3,33.3,33.1,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.9,32.65,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,32.4,31.9,31.9,31.9,31.9,31.9,31.7333333333333,31.5666666666667,31.4,31.4,31,31,30.5,30.5,29.5,29.5,29.5,29,29,29,28.8,28.6,28.4333333333333,28.2666666666667,28.1,28.1,28.1,28.1,28.1,27.9333333333333,27.7666666666667,27.6,27.6,27.1,27.1,27.1,27.1,27.1,27.1,27.1,27.1,26.9,26.2,26.2,25.7,25.7,25.7,25.7,25.7,25.7,25.7,25.7,25.8666666666667,26.0333333333333,26.2,26.2,26.2,26.2,26.2,26.2,26.2,26.2,26.2,26.2,25.95,25.7,25.7,25.7,25.5333333333333,25.3666666666667,25.2,25.2,25.2,25,24.8,24.8,24.8,24.8,24.8,24.8,24.8,24.8,24.6333333333333,24.4666666666667,24.3,24.3,24.3,24.175,24.05,23.925,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.3,23.3,23.3,23.3,23.3,23.3,23.3,23.3,23.3,22.9,22.65,22.4,22.4,22.4,22.2333333333333,22.0666666666667,21.9,21.9,21.9,21.65,21.4,21.4,21.4,21.4,21.2,21,21,21,21,21,21,21,21,21,21,21,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.5,20.3333333333333,20.1666666666667,20,20,20,19.75,19.5,19.3333333333333,19.1666666666667,19,18.8,18.6,18.6,18.6,18.6,18.6,18.6,18.35,18.1,18.1,17.6,17.6,17.1,17.1,17.1,16.7,16.7,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.0333333333333,15.8666666666667,15.7,15.7,15.7,15.7,15.7,15.5333333333333,15.3666666666667,15.2,15.2,15.2,15.2,15.2,15,15.2,15.2,15.2,15.2,15.325,15.45,15.575,15.7,15.8,15.9,16,16.1,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,16.2,15.7,15.7,15.7,15.7,15.7,15.7,15.7,15.7,15.7,15.7,15.45,15.2,15.0666666666667,14.9333333333333,14.8,14.8,14.8,14.8,14.8,14.6333333333333,14.4666666666667,14.3,14.3,14.3,14.3,14.3,14.3,14.3,14.1333333333333,13.9666666666667,13.8,13.55,13.3,13.3,13.3,13.1666666666667,13.0333333333333,12.9,12.9,11.9,11.9,11.9,11.9,11.9,11.9,11.9,11.9,11.9,11.9,11.65,11.4,11.32,11.24,11.16,11.08,11,11,11,11,11,11,11,11,10.75,10.5,10.5,10.5,10.5,10.5,10,10,10,10,10,10,10,10,10,10,10,10,10,10,9.5,9.5,10</ypts>
+				</gf>
+				<units>month</units>
+			</aux>
+			<aux name="gap closing\nacquisition">
+				<doc>dynamic where people buy more EEE to reach desired number of EEE 
+The MAX(0, ...) ensures that there is no negative acquisition when people own more than desired
+Example: MAX(0, 7.475 / 12) = 0.623 product/person/month
+
+</doc>
+				<eqn>MAX(0, EEE_gap_per_capita)/aquisition_adjustment_time</eqn>
+				<units>product/person/month</units>
+			</aux>
+			<flow name="to repair\nrate">
+				<doc>all obsolete products (broken, preferentially obsolete) accumulate in EEE awaiting decision stock, a fraction of this is decided upon to go into repair</doc>
+				<eqn>MAX(0, &quot;EEE_no_longer_functional-3&quot;*Tendency_to_repair*&quot;decision_processing_rate_non-functional&quot;)</eqn>
+				<units>product/month</units>
+			</flow>
+			<stock name="EEE\nhoarded">
+				<doc>Products deliberately kept at home despite not being in active use.  Stored in drawers, closets, garages indefinitely.  
+This is the urban mining reservoir/potential (and collection rate pitfall)
+
+
+The longer EEE sits hoarded, the more its recyclability fraction (the share that can actually be meaningfully recycled) decreases due to e.g. technology moving on
+--&gt; needs to be modelled separately
+
+
+two dimensions to the outflows:
+whether/when something leaves hoarding (hoarding tendency) vs. what happens when it does (repair tendency or discard)</doc>
+				<eqn>0</eqn>
+				<inflow>functional_to_hoarding_rate</inflow>
+				<inflow>not_functional_to_hoarding_rate</inflow>
+				<outflow>eventual_discard_after_hoarding_rate</outflow>
+				<outflow>eventual_repair_after_hoarding_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="not functional\nto hoarding rate">
+				<doc>Products that owner decides to keep &quot;just in case&quot; - moved to long-term hoarding. Estimated 70-80% of products leaving active use. SOURCE!?</doc>
+				<eqn>MAX(0, &quot;EEE_no_longer_functional-3&quot;*&quot;fraction_to_hoarding_non-functional&quot;*&quot;decision_processing_rate_non-functional&quot;)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="eventual discard\nafter hoarding rate">
+				<doc>outflow is number of EEE hoarded in relation to average hoarding time, this is scale down by considering tendency to hoard (the higher the tendency to hoard, the lower the rate of EEE leaving hoarding, hence 1-tendency to hoard); 
+The EEE that DO leave hoarding, a fraction that is not being repaired goes to discard (1-fraction hoarded eventually repaired)
+
+</doc>
+				<eqn>(EEE_hoarded/average_hoarding_time)*(1-Tendency_to_Hoard)*(1-fraction_hoarded_eventually_repaired)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="eventual repair\nafter hoarding rate">
+				<doc>outflow is number of EEE repaired after hoarding in relation to average hoarding time, this is scale down by considering tendency to hoard (the higher the tendency to hoard, the lower the rate of EEE leaving hoarding, hence 1-tendency to hoard); 
+The EEE that DO leave hoarding, a fraction that is  being repaired goes to EEE in repair (*fraction hoarded eventually repaired)
+
+</doc>
+				<eqn>(EEE_hoarded/average_hoarding_time)*(1-Tendency_to_Hoard)*fraction_hoarded_eventually_repaired</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="average hoarding time">
+				<doc>Average time products remain hoarded before eventual disposal or repair.
+Research shows: 2-10+ years.  Conservative estimate: 5 years (60 months). --&gt; SOURCE!?
+
+Many products may only leave hoarding when owner dies
+
+
+this variable is the most direct expression of hoarding behaviour, it should not be a constant!</doc>
+				<eqn>60</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="fraction to discard\nnon-functional">
+				<doc>Fraction of EEE awaiting_decision that owner decides to discard immediately: 15-25% (ESTIMATION, Data needed)
+
+current formulation ensures fractions always sum to 1.0 regardless of the policy target. (When Tendency to repair (T) ≤ 0.65: discard stays 0.35, hoarding absorbs the rest. When T &gt; 0.65: discard falls below 0.35, hoarding stays at 0.)
+
+TODO: discard needs to be dynamic, currently static variable</doc>
+				<eqn>MAX(0, MIN(0.35,1-Tendency_to_repair))</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="fraction to hoarding\nnon-functional">
+				<doc>Fraction of products that owner decides to keep &quot;just in case&quot; or does not make any decision on and therefore keeps = hoarding behavior.
+Calculated as remainder:  1 - repair - discard.
+With defaults: 1 - 0.05 - 0.20 = 0.75 (75%)</doc>
+				<eqn>MAX(0, 1-Tendency_to_repair-&quot;fraction_to_discard_non-functional&quot;)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="fraction hoarded\neventually repaired">
+				<doc>Fraction of hoarded products that eventually get repaired and returned to use. estimated to be extremely low (meaning rarely happens)
+With 48-month hoarding time: 0,5% per cycle</doc>
+				<eqn>baseline_fraction_hoarded_eventually_repaired*Tendency_to_repair</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="expected product life time (fraction\nof average technical\nproduct life time)">
+				<doc>This means: Early replacements happens when x percent of average technical product lifetime is reached
+i.e.: if a product technically can run for 10 years and it is being replaced in year 9, early replacement happend at 90% of product lifetime
+
+--&gt; the higher the value, the longer the product is kept, so a value of 95% is maybe not considered &quot;early&quot; replacement then
+</doc>
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="100"/>
+					<ypts>96.7,96.7,96.7,96.7,96.7,96.7,96.2,95.7,95.7,95.7,95.2,95.2,94.3,94.3,94.3,93.8,92.9,92.9,92.9,92.9,92.9,92.9,92.9,92.9,92.9,92.9,92.9,92.4,92.4,92.4,92.4,92.4,92.4,92.4,92.4,92.4,92.4,92.4,91.9,91.9,91.9,91.9,91.9,91.9,91.9,91.9,91.65,91.4,91.4,91.4,91.4,91.4,91.4,91.4,91.4,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90.5,90,90,90,90,90,89.5,89.5,89.5,89.5,89.5,89,89,89,89,89,89,89,89,89,89,89,89,89,88.8,88.6,88.6,88.6,88.6,88.35,88.1,88.1,88.1,87.6,87.6,87.6,87.1,87.1,87.1,87.1,87.1,87.1,87.1,87.1,87.1,87.1,87.1,86.7,86.7,86.7,86.2,86.2,86.2,86.2,85.7,85.2,85.2,85.2,84.8,84.8,84.3,84.3,84.3,83.8,83.8,83.3,83.3,83.3,83.3,82.9,82.4,82.4,81.4,81.4,81.4,81,80,79.5,79.5,79,79,78.1,78.1,77.6,77.6,77.1,77.1,76.7,75.7,75.7,75.7,75.7,75.2,74.8,74.8,74.8,73.8,73.3,72.9,72.4,72.4,71.9,71.4,70,70,70,69.5,69,68.1,67.6,65.7,65.7,65.2,64.8,64.3,64.3,64.3,63.3,62.9,62.4,61.9,61.9,61.65,61,60.5,60,59.5,59.5,59.5,58.6,58.6,58.1,58.1,58.1,57.6,57.6,57.6,56.7,56.7,56.2,56.2,56.2,56.2,55.95,55.7,55.2,55.2</ypts>
+				</gf>
+				<units>dmnl</units>
+			</aux>
+			<aux name="fraction of EEE being\nreplaced before end\nof product life time">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="1"/>
+					<ypts>0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.012,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.014,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.019,0.024,0.029,0.029,0.029,0.043,0.048,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.057,0.0645,0.067,0.0683333333333334,0.0696666666666667,0.071,0.0735,0.076,0.081,0.0826666666666667,0.0843333333333334,0.086,0.086,0.086,0.086,0.086,0.086,0.0925,0.095,0.0966666666666667,0.0983333333333333,0.1,0.1025,0.105,0.105,0.105,0.105,0.11,0.119,0.119,0.124,0.124,0.1265,0.129,0.129,0.133,0.138,0.138,0.138,0.143,0.148,0.15,0.152,0.1595,0.162,0.167,0.171,0.171,0.171,0.176,0.19,0.195,0.2,0.205,0.21,0.21,0.212,0.214,0.2545,0.257,0.262,0.267,0.271,0.271,0.271,0.2735,0.276,0.284,0.287,0.29,0.2925,0.295,0.3,0.305,0.305,0.305,0.314,0.3165,0.319,0.3215,0.324,0.3265,0.333</ypts>
+				</gf>
+				<units>dmnl</units>
+			</aux>
+			<aux name="average time of\nEEE in use">
+				<doc>The equation depends on your specific assumptions about replacement patterns. Here are two common approaches:
+
+Option 1: Simple Linear Reduction
+If you assume early replacements happen uniformly throughout the product lifetime:
+
+
+Average time of EEE in use = Average product lifetime × (1 - Fraction replaced early/2)
+
+
+Option 2: More Sophisticated Approach
+If you have information about when early replacements typically occur:
+
+Average time of EEE in use = Average product lifetime × (1 - Fraction replaced early) + 
+                             Average early replacement time × Fraction replaced early
+
+Option 2.1: if you know the average replacement time for early replacements:
+Average time of EEE in use = 
+    (Fraction replaced early × Average time of early replacement) + 
+    ((1 - Fraction replaced early) × Average product lifetime)
+
+
+Option 2.2: If you assume early replacements happen at a fixed fraction of product lifetime:
+Average time of EEE in use = 
+    Average product lifetime × (1 - (Fraction replaced early × (1 - Relative replacement time)))
+
+--&gt; where relative replacement time is a parameter between 0 an 1 (e.g., 0,6 if products are typically replaced at 60% of their lifetime)
+
+Option 3: Simplified assumption (early replacement at 70% of lifetime):
+Average time of EEE in use = 
+    Average product lifetime × (1 - 0.5 × Fraction replaced early)
+
+Recommendation
+Option 2.1 is most accurate if you have the data. For many system dynamics models, Option 3 works well as a reasonable approximation and keeps the model simpler.
+
+I&apos;d also recommend **Option 1** as it&apos;s simpler and requires fewer parameters. The division by 2 assumes that early replacements happen on average halfway through the product lifetime.
+
+--&gt; Option chosen: Option 2.1 - knowing the average replacement time for early replacement 
+</doc>
+				<eqn>(fraction_of_EEE_being_replaced_before_end_of_product_life_time*average_time_of_early_replacement)+((1-fraction_of_EEE_being_replaced_before_end_of_product_life_time)*average_technical_product_life_time)</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="average technical product life time">
+				<doc>assumption! data to be gathered - should this be a graphical function instead of e-g- hardcoded 96 months?
+
+also: equals producer intended life time/planned obsolescence
+
+
+Lower lifetime → higher replacement → higher sustained purchases
+Higher lifetime → lower replacement
+
+ changing average technical product life time from 96 to 72 or 60 months if model’s plateau is too low vs data (or vice versa)</doc>
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="500"/>
+					<ypts>240,240,240,240,240,240,240,240,240,240,240,240,240,240,240.5,239.3,235.7,235.7,235.7,235.7,235.7,233.3,233.3,233.3,233.3,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,231,229.8,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,228.6,221.4,221.4,221.4,221.4,221.4,220.6,219.8,219,219,216.7,215.5,214.3,214.3,214.3,209.5,208.3,207.1,207.1,207.1,207.1,207.1,204.8,204.8,202.4,202.4,200,200,200,200,200,197.6,197.6,195.2,194.05,192.9,192.9,192.9,192.9,191.7,190.5,189.3,188.1,188.1,188.1,185.7,185.7,185.7,185.7,185.7,185.7,185.7,185.7,185.7,183.3,183.3,183.3,183.3,183.3,183.3,183.3,181,181,181,181,181,181,181,181,181,178.6,178.6,178.6,178.6,178.6,178.6,178.6,176.2,176.2,176.2,176.2,176.2,175.4,174.6,173.8,173.8,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,171.4,170.2,169,169,169,168.233333333333,167.466666666667,166.7,166.7,166.7,166.7,166.7,165.9,165.1,161.9,161.9,161.9,160.7,159.5,159.5,157.1,157.1,157.1,157.1,157.1,157.1,155.95,152.4,152.4,152.4,152.4,151.2,150,150,150,150,150,147.6,147.6,147.6,146.4,145.2,145.2,145.2,145.2,145.2,145.2,145.2,145.2,145.2,142.9,142.9,142.9,142.9,142.9,142.9,142.9,142.9,142.9,142.9,142.9,142.9,142.9,141.7,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,140.5,138.1,138.1,138.1,138.1,138.1,138.1,138.1,138.1,138.1,138.1,136.9,135.7,135.7,135.7,135.7,135.7,135.7,135.7,135.7,135.7,135.7,134.9,134.1,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,133.3,131,131,131,131,131,131,131,131,131,131,131,131,129.8,128.6,128.6,128.6,126.2,126.2,126.2,125,123.8,123.8,123.8,123.8,123.8,123.8,123.8,121.4,121.4,121.4,121.4,121.4,119,119,116.7,116.7,116.7,116.7,115.5,114.3,114.3,114.3,114.3,111.9,111.9,111.9,111.9,111.9,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,109.5,108.56,107.62,106.68,105.74,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104.8,104,103.2,102.4,102.4,102.4,102.4,102.4,102.4,102.4,102.4,102.4,100,100,97.6,97.6,97.6,97.6,97.6,95.2,95.2,95.2,95.2,95.2,94.4333333333334,93.6666666666667,90.5,90.5,88.1,88.1,85.7,85.7,85.7,85.7,85.7,85.7,85.7,85.7,85.7,85.7,85.7,85.7,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,83.3,81,81,81,81,81,81,81,81,81,81</ypts>
+				</gf>
+				<units>month</units>
+			</aux>
+			<group name="Product Use Time\nDynamics (to be deleted?)" run="false">
+				<format precision="auto"/>
+				<entity name='"expected_product_life_time_(fraction_of_average_technical_product_life_time)"'/>
+				<entity name="average_technical_product_life_time"/>
+				<entity name="average_time_of_early_replacement"/>
+				<entity name="average_time_of_EEE_in_use"/>
+				<entity name="fraction_of_EEE_being_replaced_before_end_of_product_life_time"/>
+			</group>
+			<aux name="total EEE owned">
+				<doc>total scope of EEE ownership in the system, accounts for all products, whether in use or not
+
+--&gt;possible to estimated material in circulation and urban mining potential (e.g. total amount of rare earths in peoples drawers)
+
+Total materials embedded in consumer sphere:
+total_EEE_owned × average_material_per_product × material_type_fractions</doc>
+				<eqn>total_EEE_in_active_use+EEE_hoarded</eqn>
+				<units>product</units>
+			</aux>
+			<aux name="hoarding to actively\nused EEE ratio">
+				<doc>research shows:
+- Households hoard 1.5-3× as many devices as they actively use
+hoarding_ratio of about = 2.5:1 is realistic
+
+--&gt;primary calibration target for hoarding behavior 
+--&gt;For every product in active use, people hoard 2.3 others at home, the less the better
+
+effectiveness of e.g. collection campaigns or also repairability could be measured:
+
+Baseline scenario:  
+hoarding_ratio = 2.5
+Policy scenario A: 
+hoarding_ratio = 1.8  (collection campaign works!)
+Policy scenario B:   hoarding_ratio = 3.2  (campaign failed, hoarding increased)
+
+Does repair accessibility affect hoarding?
+ratio variable can show Single line with clear trend: more repair = less hoarding</doc>
+				<eqn>EEE_hoarded/total_EEE_in_active_use</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="EEE hoarded\nper capita">
+				<doc>more relateable figures/per capita metrics in some cases easier to get your point across
+
+EEE_hoarded = 640 million products is hard to imagine, but
+EEE_hoarded_per_capita = 8 products/person --&gt;&quot;Oh, that&apos;s 
+my 2 old phones, old laptop, broken tablet, old smartwatch&quot;
+
+also easier to communicate to policy makers: collection campaigns could mobilize 8 devices per person 
+
+Research suggests 10-12 hoarded EEE per capita (SOURCE!?)
+
+to ADD: add age structure and income levels: 
+- High-income households: 15 hoarded/person
+- Low-income households: 5 hoarded/person</doc>
+				<eqn>EEE_hoarded/population</eqn>
+				<units>product/person</units>
+			</aux>
+			<aux name="total EEE per capita">
+				<doc>desired_EEE_per_capita = 7. 5 (what people want in active use)
+total_EEE_per_capita = 13 (what people actually own total)
+
+Gap = 5. 5 products/person &quot;trapped&quot; in non-use,
+Shows disconnect between intentions and reality!</doc>
+				<eqn>total_EEE_owned/population</eqn>
+				<units>product/person</units>
+			</aux>
+			<group name="Hoarding Dynamic" run="false">
+				<doc>Hoarding Dynamic Module - optional
+for evaluation purposes only, model runs without any of the variables!
+
+Possible to analyse, interprete, communicate and validate dynamics in the model; possible to evaluate policy
+
+</doc>
+				<format precision="auto"/>
+				<entity name='"collection_rate_(legal_discard)"'/>
+				<entity name="EEE_hoarded_per_capita"/>
+				<entity name="hoarding_to_actively_used_EEE_ratio"/>
+				<entity name="total_EEE_owned"/>
+				<entity name="total_EEE_per_capita"/>
+			</group>
+			<flow name="collection rate\n(legal discard)">
+				<eqn>EEE_awaiting_disposal*fraction_of_EEE_legally_discarded/collection_processing_time</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="rate passing on\nof EEE">
+				<eqn>&quot;EEE_out_of_use_functional-3&quot;*fraction_passed_on*decision_processing_rate_functional</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="Mobile Phones POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>0,0,8130.92136395252,406139.009635458,812832.54499224,1219674.7516193,1636092.59113538,2065321.46758739,2525828.39087843,2984841.92901879,3433988.37958353,3884604.3481077,4335128.78577163,5190796.50800276,6054571.0267116,7000432.74851449,10584000.3270701,14214616.0016593,18926459.0581337,22311507.5455275,22199814.6943418,21997433.3330657,21796149.5906536,23639863.2525026,23424371.8805203,23129211.2231679,22850781.7397355,22609078.6542478,25716591.3057118,26787204.0321183,25950827.4083828,26659381.7540818,27419518.9657408,27858645.6759272,22710349.0418601,21740398.5090199,22087201.8466357,20140586.296076,21364900.2862803,21383589</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="PV-Panels POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>0,0,0,0,0,0,0,0,0,0,32320,23400,22553,43412,70824,97012,81318,105976,284706,511729,400706,1052059,3925412,5426294,5420337,4156885,10762083,7720506,9423150,8895461,8161307,4489350,3047037,2627263,4927248,6677308,12384059,16024824,18849041,21801765</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="flat screen TV POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,94203,190914,219306,966997,1714327,1894505,2467804,3038004,3607629,4169879,3845147,4225534,4686372,5154171,4020120,5612393,5122718,4949910,4771135,4588661,4594827,4594182</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="LEDs POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11330938,22653413,33954238,45204713,45151413,45033075,63865888,81208963,99917388,118807638,151835563,157407125,166276900,173979875,181576488,174640750,167504538,167481013</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="Notebooks and Tablets POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>70596,105524,140131,174730,209822,244838,281518,319870,362230,403621,443215,482816,521247,511874,563086,614005,745507,817980,1177280,1560827,2170206,2711318,3105336,3548968,3562530,3985968,5174640,5398920,9518452,11438950,10809615,10189971,8784628,12488513,10433676,8263039,8482005,8031752,4877593,1708925</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="Washing Machines POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="100000000"/>
+					<ypts>808298,840492,871984,904619,940065,975062,1016032,1061565,1117994,1169027,1213503,1257219,1297409,1412143,1247841,1374912,1856341,2336432,2582966,2720848,2560415,2147187,2244804,2283745,2643084,2714045,3213179,3705562,3359136,3246324,3744769,2586258,3912809,4060239,3878410,2738497,1587447,1547669,1506212,1506001</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="Dish Washers POM">
+				<eqn>TIME</eqn>
+				<gf>
+					<yscale min="0" max="100000000"/>
+					<xpts>0,12.3076923076923,24.6153846153846,36.9230769230769,49.2307692307692,61.5384615384615,73.8461538461539,86.1538461538462,98.4615384615385,110.769230769231,123.076923076923,135.384615384615,147.692307692308,160,172.307692307692,184.615384615385,196.923076923077,209.230769230769,221.538461538462,233.846153846154,246.153846153846,258.461538461538,270.769230769231,283.076923076923,295.384615384615,307.692307692308,320,332.307692307692,344.615384615385,356.923076923077,369.230769230769,381.538461538462,393.846153846154,406.153846153846,418.461538461539,430.769230769231,443.076923076923,455.384615384615,467.692307692308,480</xpts>
+					<ypts>815450,875106,933834,993624,1056461,1118811,1188155,1263181,1351783,1434522,1509610,1583993,1654089,1647709,1837404,1716663,1692959,1667894,1728227,1833435,1597015,1631338,1760834,1820925,1918343,1864681,1875269,1901309,2047323,2062731,2091880,2123473,2156437,1999987,2108641,2202435,2271332,2252825,2487451,2487101</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<aux name="time to adjust\nproduction">
+				<eqn>3</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="maximum\nproduction capacity">
+				<eqn>population*EEE_in_use_per_capita/average_time_of_EEE_in_use</eqn>
+				<units>product/month</units>
+			</aux>
+			<group name="POM Historical Data" run="false">
+				<format precision="auto"/>
+				<entity name='"PV-Panels_POM"'/>
+				<entity name="Dish_Washers_POM"/>
+				<entity name="flat_screen_TV_POM"/>
+				<entity name="LEDs_POM"/>
+				<entity name="Mobile_Phones_POM"/>
+				<entity name="Notebooks_and_Tablets_POM"/>
+				<entity name="Washing_Machines_POM"/>
+			</group>
+			<stock name="Critical Materials\nAvailable">
+				<eqn>10000000000</eqn>
+				<inflow>Material_Extraction_Rate</inflow>
+				<inflow>Material_Recovery_Rate</inflow>
+				<outflow>Material_Consumption_Rate</outflow>
+				<units>kg</units>
+			</stock>
+			<flow name="Material Extraction Rate">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="100000"/>
+					<ypts>34000,34000,34000,34000,34000,34000,34000,34000,34000,34000,34000,34000,34500,35000,35000,35000,35000,35000,35000,35333.3333333333,35666.6666666667,36000,36000,36000,36000,36000,36000,36000,36250,36500,36750,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,37000,43000,44000,45000,46000,46000,46000,46000,47000,47000,47000,47000,48000,48000,48000,48000,48000,48000,48500,49000,49000,49000,49000,49000,49000,51000,52000,52000,52000,53000,53000,53000,53500,54000,54000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,55000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,54000,55000,55000,55000,56000,56000,56000,56500,57000,57000,57000,58000,58000,58000,58000,58000,59000,59000,59000,59000,59000,59000,59333.3333333333,59666.6666666667,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60000,60250,60500,60750,62000,62000,62000,62000,62000,62000,62500,63000,63000,64000,64000,64000,64000,64500,65000,65000,65000,65000,65000,63000,63000,63000,63000,63000,63000,63000,63000,66000,66000,66000,66000,66000,66000,66000,66000,66000,66000,66000,66000,66000,66000,66000,67000,67000,67000,68000,68000,68000,68000,68000,69000,69000,69000,69000,69000,70000,70000,70000,70000,70000,65000,68000,68000,69000,69000,69000,69000,69000,69000,70000,72000</ypts>
+				</gf>
+				<units>kg/month</units>
+			</flow>
+			<flow name="Material Consumption Rate">
+				<doc>no connection to stock since availability of material does not drive consumption directly, materials are consumed when products are made (every month x amount of products are produced , each one uses &quot;material per product&quot; kg of critical raw material available)</doc>
+				<eqn>production_rate*material_per_product</eqn>
+				<units>kg/month</units>
+			</flow>
+			<group name="Material Use" run="false">
+				<format precision="auto"/>
+				<entity name="available_material_for_production"/>
+				<entity name="Critical_Materials_Available"/>
+				<entity name="material_availability_ratio"/>
+				<entity name="Material_Consumption_Rate"/>
+				<entity name="Material_Extraction_Rate"/>
+				<entity name="material_per_product"/>
+				<entity name="Material_Recovery_Rate"/>
+				<entity name="maximum_production_from_materials"/>
+				<entity name="time_to_turn_material_into_products"/>
+			</group>
+			<stock name="EEE collected\nfor recycling">
+				<eqn>0</eqn>
+				<inflow>&quot;collection_rate_(legal_discard)&quot;</inflow>
+				<outflow>Recycling_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<aux name="fraction of EEE\nlegally discarded">
+				<eqn>illegal_disposal_prosecution_effectiveness^0.2*(1-(1-recycling_incentive_effectiveness)^0.5)*(1-(1-legal_disposal_awareness_fraction)^0.8)*collection_accessibility^1.2*base_fraction_legal_discard</eqn>
+				<units>dmnl</units>
+			</aux>
+			<flow name="Recycling\nrate">
+				<eqn>EEE_collected_for_recycling/recycling_time</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="recycling time">
+				<eqn>3</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="fraction\npassed on">
+				<eqn>0.07</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="available material for production">
+				<eqn>Critical_Materials_Available/material_per_product</eqn>
+				<units>product</units>
+			</aux>
+			<aux name="material per product">
+				<eqn>0.005</eqn>
+				<units>kg/product</units>
+			</aux>
+			<aux name="time to turn material into products">
+				<eqn>0.9</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="maximum production\nfrom materials">
+				<eqn>available_material_for_production/time_to_turn_material_into_products</eqn>
+				<units>product/month</units>
+			</aux>
+			<flow name="Material Recovery Rate">
+				<eqn>Recycling_rate*material_per_product</eqn>
+				<units>kg/month</units>
+			</flow>
+			<stock name="Blue Water Use">
+				<eqn>0</eqn>
+				<inflow>water_consumption_rate_use_phase</inflow>
+				<units>liter</units>
+			</stock>
+			<stock name="Cumulative Energy Demand">
+				<doc>cumulative kWh consumed by all EEE in use</doc>
+				<eqn>0</eqn>
+				<inflow>energy_use_rate_use_phase</inflow>
+				<units>kWh</units>
+			</stock>
+			<stock name="(Mineral) Resource Depletion">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Human Toxicity Potential">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Ecotoxicity Potential">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Global Warming Potential">
+				<doc>cumulative kg CO2eq emitted during the use phase of all EEE in use, driven by actual energy consumption per device and the German grid emission factor</doc>
+				<eqn>0</eqn>
+				<inflow>global_warming_potential_use_phase_rate</inflow>
+				<units>kg CO2eq</units>
+			</stock>
+			<aux name="energy consumption\nper product">
+				<eqn>12.5</eqn>
+				<units>kWh/product/month</units>
+			</aux>
+			<aux name="grid emission factor\nGermany">
+				<doc>changes in &quot;grid emission factor Germany&quot; (e.g. lowering would model an accelerated renewable energy transition), will change the GWP stock (but with delay)</doc>
+				<eqn>0.4</eqn>
+				<units>kg CO2eq/kWh</units>
+			</aux>
+			<flow name="global warming\npotential use phase rate">
+				<eqn>total_EEE_in_active_use*energy_consumption_per_product*grid_emission_factor_Germany</eqn>
+				<units>kg CO2eq/month</units>
+			</flow>
+			<flow name="energy use rate\nuse phase">
+				<eqn>total_EEE_in_active_use*energy_consumption_per_product</eqn>
+				<units>kWh/month</units>
+			</flow>
+			<aux name="Total EEE POM historical">
+				<eqn>(Mobile_Phones_POM+&quot;PV-Panels_POM&quot;+flat_screen_TV_POM+LEDs_POM+Notebooks_and_Tablets_POM+Washing_Machines_POM+Dish_Washers_POM)</eqn>
+				<units>product/month</units>
+			</aux>
+			<aux name="total EEE Sales Reference\n1982-2021">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="479.999999999999"/>
+					<yscale min="0" max="50000000"/>
+					<ypts>73837,73837,73837,73837,73837,73837,73837,73837,73837,73837,73837,73837,81719,81719,81719,81719,81719,81719,81719,81719,81719,81719,81719,81719,89497,89497,89497,89497,89497,89497,89497,89497,89497,89497,89497,89497,131207,131207,131207,131207,131207,131207,131207,131207,131207,131207,131207,131207,173260,173260,173260,173260,173260,173260,173260,173260,173260,173260,173260,173260,215261,215261,215261,215261,215261,215261,215261,215261,215261,215261,215261,215261,258795,258795,258795,258795,258795,258795,258795,258795,258795,258795,258795,258795,304026,304026,304026,304026,304026,304026,304026,304026,304026,304026,304026,304026,353322,353322,353322,353322,353322,353322,353322,353322,353322,353322,353322,353322,401933,401933,401933,401933,401933,401933,401933,401933,401933,401933,401933,401933,451593,451593,451593,451593,451593,451593,451593,451593,451593,451593,451593,451593,497906,497906,497906,497906,497906,497906,497906,497906,497906,497906,497906,497906,543741,543741,543741,543741,543741,543741,543741,543741,543741,543741,543741,543741,616150,616150,616150,616150,616150,616150,616150,616150,616150,616150,616150,616150,710476,710476,710476,710476,710476,710476,710476,710476,710476,710476,710476,710476,782405,782405,782405,782405,782405,782405,782405,782405,782405,782405,782405,782405,1091995,1091995,1091995,1091995,1091995,1091995,1091995,1091995,1091995,1091995,1091995,1091995,1399301,1399301,1399301,1399301,1399301,1399301,1399301,1399301,1399301,1399301,1399301,1399301,1851527,1851527,1851527,1851527,1851527,1851527,1851527,1851527,1851527,1851527,1851527,1851527,2206360,2206360,2206360,2206360,2206360,2206360,2206360,2206360,2206360,2206360,2206360,2206360,2215624,2215624,2215624,2215624,2215624,2215624,2215624,2215624,2215624,2215624,2215624,2215624,2363275,2363275,2363275,2363275,2363275,2363275,2363275,2363275,2363275,2363275,2363275,2363275,3633709,3633709,3633709,3633709,3633709,3633709,3633709,3633709,3633709,3633709,3633709,3633709,4919019,4919019,4919019,4919019,4919019,4919019,4919019,4919019,4919019,4919019,4919019,4919019,5895679,5895679,5895679,5895679,5895679,5895679,5895679,5895679,5895679,5895679,5895679,5895679,6781616,6781616,6781616,6781616,6781616,6781616,6781616,6781616,6781616,6781616,6781616,6781616,7451866,7451866,7451866,7451866,7451866,7451866,7451866,7451866,7451866,7451866,7451866,7451866,7230442,7230442,7230442,7230442,7230442,7230442,7230442,7230442,7230442,7230442,7230442,7230442,9536032,9536032,9536032,9536032,9536032,9536032,9536032,9536032,9536032,9536032,9536032,9536032,11220207,11220207,11220207,11220207,11220207,11220207,11220207,11220207,11220207,11220207,11220207,11220207,12632027,12632027,12632027,12632027,12632027,12632027,12632027,12632027,12632027,12632027,12632027,12632027,13951973,13951973,13951973,13951973,13951973,13951973,13951973,13951973,13951973,13951973,13951973,13951973,16438646,16438646,16438646,16438646,16438646,16438646,16438646,16438646,16438646,16438646,16438646,16438646,17341323,17341323,17341323,17341323,17341323,17341323,17341323,17341323,17341323,17341323,17341323,17341323,17624333,17624333,17624333,17624333,17624333,17624333,17624333,17624333,17624333,17624333,17624333,17624333,18150111,18150111,18150111,18150111,18150111,18150111,18150111,18150111,18150111,18150111,18150111,18150111,19299826,19299826,19299826,19299826,19299826,19299826,19299826,19299826,19299826,19299826,19299826,19299826,18801023,18801023,18801023,18801023,18801023,18801023,18801023,18801023,18801023,18801023,18801023,18801023,18308338,18308338,18308338,18308338,18308338,18308338,18308338,18308338,18308338,18308338,18308338,18308338,18288048,18288048,18288048,18288048,18288048,18288048,18288048,18288048,18288048,18288048,18288048,18288048</ypts>
+				</gf>
+				<units>product/month</units>
+			</aux>
+			<flow name="water consumption rate\nuse phase">
+				<doc>cumulative total water used in litres per product</doc>
+				<eqn>total_EEE_in_active_use*water_consumption_per_product</eqn>
+				<units>liter/month</units>
+			</flow>
+			<aux name="water consumption\nper product">
+				<doc>20</doc>
+				<eqn>20</eqn>
+				<units>liter/product/month</units>
+			</aux>
+			<stock name="EEE available\nfor second use">
+				<eqn>0</eqn>
+				<inflow>rate_passing_on_of_EEE</inflow>
+				<inflow>EEE_repaired_for_second_use_rate</inflow>
+				<outflow>EEE_second_use_rate</outflow>
+				<outflow>EEE_ready_for_second_use_but_not_used_rate</outflow>
+				<outflow>second_use_not_sold</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<group name="Environmental Effects" run="false">
+				<format precision="auto"/>
+				<entity name='"(Mineral)_Resource_Depletion"'/>
+				<entity name='"collection_rate_(legal_discard)"'/>
+				<entity name="Acidificaton_Potential"/>
+				<entity name="Blue_Water_Use"/>
+				<entity name="Cumulative_Energy_Demand"/>
+				<entity name="Ecotoxicity_Potential"/>
+				<entity name="energy_consumption_per_product"/>
+				<entity name="energy_use_rate_use_phase"/>
+				<entity name="Eutrophication_Potential"/>
+				<entity name="Global_Warming_Potential"/>
+				<entity name="global_warming_potential_use_phase_rate"/>
+				<entity name="grid_emission_factor_Germany"/>
+				<entity name="Human_Toxicity_Potential"/>
+				<entity name="illegal_discard_rate"/>
+				<entity name="Land_Use"/>
+				<entity name="Land_Use_Change_Impact"/>
+				<entity name="Ozone_Depletion_Potential"/>
+				<entity name="Particulate_Matter_Formation"/>
+				<entity name="water_consumption_per_product"/>
+				<entity name="water_consumption_rate_use_phase"/>
+			</group>
+			<flow name="functional to\nhoarding rate">
+				<eqn>&quot;EEE_out_of_use_functional-3&quot;*fraction_to_hoarding_functional*decision_processing_rate_functional</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="illegal\ndiscard rate">
+				<eqn>EEE_awaiting_disposal*fraction_of_EEE_illegally_discarded/illegal_discard_processing_time</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="decision processing rate\nfunctional">
+				<eqn>3/decision_time_functional</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="decision processing rate\nnon-functional">
+				<eqn>3/decision_time_nonfunctional</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="decision time\nfunctional">
+				<eqn>6</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="fraction to discard\nfunctional">
+				<eqn>0.20</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="fraction to hoarding\nfunctional">
+				<eqn>(1-fraction_to_discard_functional-fraction_passed_on)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<flow name="EEE second\nuse rate">
+				<eqn>EEE_available_for_second_use*fraction_EEE_for_second_use_actually_used/average_second_use_time</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="fraction EEE for second use\nactually used">
+				<doc>0,35</doc>
+				<eqn>0.35</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="average second\nuse time">
+				<eqn>24</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="illegal discard\nprocessing time">
+				<doc>processing time of half a day, assumption that illegal disposal is quicker by having informal collectors come to your house on demand and putting WEEE on the street or driving it to a illegal dump site can be done within half a day</doc>
+				<eqn>1</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="collection\nprocessing time">
+				<eqn>1.5</eqn>
+				<units>month</units>
+			</aux>
+			<stock name="Acidificaton Potential">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Eutrophication Potential">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Ozone Depletion Potential">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Land Use">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Particulate Matter Formation">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="Land Use Change Impact">
+				<eqn>0</eqn>
+				<units>kg/product</units>
+			</stock>
+			<stock name="EEE no longer\nfunctional-1">
+				<doc>what the three stage delay chain represents:
+delay before deciding what to do with a broken device
+
+assumption (DATA needed)
+the longer the device is broken, the less likely it is to repair it since it might have been replaced already with a working device and the initial need to fix it has dissipated; possible that a lot later it will be fixed for fun
+
+</doc>
+				<eqn>0</eqn>
+				<inflow>malfunction_out_of_cohort_7</inflow>
+				<inflow>malfunction_out_of_aging_c1</inflow>
+				<inflow>malfunction_out_of_aging_c2</inflow>
+				<inflow>malfunction_out_of_aging_c3</inflow>
+				<inflow>malfunction_out_of_aging_c4</inflow>
+				<inflow>malfunction_out_of_aging_c5</inflow>
+				<inflow>malfunction_out_of_aging_c6</inflow>
+				<inflow>second_use_failure_rate</inflow>
+				<inflow>repaired_first_use_malfunction_rate</inflow>
+				<outflow>Delay_2_NLF</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE no longer\nfunctional-2">
+				<eqn>0</eqn>
+				<inflow>Delay_2_NLF</inflow>
+				<outflow>Delay_3_NLF</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE no longer\nfunctional-3">
+				<eqn>0</eqn>
+				<inflow>Delay_3_NLF</inflow>
+				<outflow>to_repair_rate</outflow>
+				<outflow>not_functional_to_hoarding_rate</outflow>
+				<outflow>&quot;non-functional_to_discard_rate&quot;</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="Delay 2 NLF">
+				<eqn>&quot;EEE_no_longer_functional-1&quot;/delay_stage_2_no_longer_functional</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="Delay 3 NLF">
+				<eqn>&quot;EEE_no_longer_functional-2&quot;/delay_stage_3_no_longer_functional</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="delay stage 2\nno longer functional">
+				<eqn>decision_time_nonfunctional/3</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="delay stage 3\nno longer functional">
+				<eqn>decision_time_nonfunctional/3</eqn>
+				<units>month</units>
+			</aux>
+			<stock name="EEE out of use\nfunctional-1">
+				<doc>what the three stage delay chain represents:
+delay before deciding what to do with a device that still works but does not serve ones preferences
+
+assumption (DATA needed)
+the longer the device sits in a household unused, the less likely it is to be reactivated (since it might be assumed that it now does no longer work or is functionally obsolete, e.g. no more software updates available)
+
+Why aggregate rather than keeping 7 separate chains? 
+The age of the product was already &quot;used up&quot; by the Weibull hazard rates and obsolescence weights while it was in the cohort chain — that age-dependent behaviour is fully captured there. 
+Once a product exits active use, the decision delay (how long the household waits before doing something) is age-agnostic (altersunabhängig)</doc>
+				<eqn>0</eqn>
+				<inflow>preferential_obsolescence_out_of_c1</inflow>
+				<inflow>preferential_obsolescence_out_of_c2</inflow>
+				<inflow>preferential_obsolescence_out_of_c3</inflow>
+				<inflow>preferential_obsolescence_out_of_c4</inflow>
+				<inflow>preferential_obsolescence_out_of_c6</inflow>
+				<inflow>preferential_obsolescence_out_of_c7</inflow>
+				<inflow>preferential_obsolescence_out_of_c5</inflow>
+				<inflow>repaired_first_use_preferential_obsolescence_rate</inflow>
+				<inflow>EEE_ready_for_second_use_but_not_used_rate</inflow>
+				<outflow>Delay_2_OOUF</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE out of use\nfunctional-2">
+				<eqn>0</eqn>
+				<inflow>Delay_2_OOUF</inflow>
+				<outflow>Delay_3_OOUF</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE out of use\nfunctional-3">
+				<eqn>0</eqn>
+				<inflow>Delay_3_OOUF</inflow>
+				<inflow>second_use_end_of_use_rate</inflow>
+				<outflow>rate_passing_on_of_EEE</outflow>
+				<outflow>functional_to_hoarding_rate</outflow>
+				<outflow>functional_to_discard_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="Delay 2 OOUF">
+				<eqn>&quot;EEE_out_of_use_functional-1&quot;/delay_stage_2_out_of_use_functional</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="Delay 3 OOUF">
+				<eqn>&quot;EEE_out_of_use_functional-2&quot;/delay_stage_3_out_of_use_functional</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="delay stage 2\nout of use functional">
+				<eqn>decision_time_functional/3</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="delay stage 3\nout of use functional">
+				<eqn>decision_time_functional/3</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="target fraction to repair">
+				<doc>target value for malfunctioning EEE brought to repair; represents the desired behaviour of consumers under e.g. right to repair directive
+
+--&gt; life time extension through repair; research suggests (SOURCE) that a fraction of users actually intend to repair their products at malfunction but refrain from doing so due to high price, lack of repair facilities, long waiting time, lack of spare parts or software incompatibility (vs. relatively low price, fast delivery and promise of longer life time of new products)
+
+--&gt; behaviour response delay in fraction of people trying to repair first gradually growing as knowledge about right to repair spreads, infrastructure expands and actual behaviour adjusts  
+
+graphical function to show that repair used to be more common, when expanding model to simulation (from 2021 onwards), target repair fraction of e.g. 0,2 has to be added </doc>
+				<eqn>IF(policy_switch_right_to_repair=1) THEN(target_fraction_repair_under_new_policy) ELSE (historical_fraction_to_repair)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<stock name="Tendency\nto repair">
+				<doc>initial value at 0,63 due to (estimation of) historical tendency to repair)</doc>
+				<eqn>0.63</eqn>
+				<inflow>tendency_to_repair_adjustment_rate</inflow>
+				<non_negative/>
+				<units>dmnl</units>
+			</stock>
+			<flow name="tendency to repair\nadjustment rate">
+				<eqn>(target_fraction_to_repair-Tendency_to_repair)/behaviour_change_time_repair</eqn>
+				<units>1/month</units>
+			</flow>
+			<aux name="behaviour change time\nrepair">
+				<eqn>36</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="fraction of EEE illegally discarded">
+				<eqn>base_fraction_illegal_discard*(1-illegal_disposal_prosecution_effectiveness)*(1-legal_disposal_awareness_fraction)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="legal disposal\nawareness fraction">
+				<doc>fraction of population that knows how and where to properly/legally discard of EEE/WEEE
+(not fraction of pop that also follows through on that)</doc>
+				<eqn>1</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="collection\naccessibility">
+				<doc>proximity and convenience of legal disposal; aggregate value of i.e. distance to collection point, transportation needs, price, time needed, accessibility of information on collection points etc.)</doc>
+				<eqn>0.5</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="illegal disposal\nprosecution\neffectiveness">
+				<doc>NOTE TO SELF: 
+The exponent in the formulation does not influence anything as long as the values are hard coded, but it is possible to describe how the variable behaves across its full 0–1 range once the values change in e.g. policy testing. 
+It encodes modeling assumptions about the shape of the relationship, which matters the moment any of these three things happen:
+
+Running Scenarios: if awareness_level changes from 0.6 to 0.8 to test a policy intervention, the exponent determines how much impact that change has. Without it, there would be a purely linear effect across the range.
+
+turning hard code into dynamic variable: once awareness_level becomes a stock driven by campaigns or time, the exponent controls the curvature of its influence. This is  important in system dynamics models!
+
+calibration against data: the exponent is a calibration parameter. If real-world data shows that going from 10% to 50% awareness has a huge effect, but 50% to 90% has diminishing returns, this is captured with w &lt; 1 (w being the exponent, e.g. ^0,2)</doc>
+				<eqn>0.5</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="recycling incentive\neffectiveness">
+				<eqn>0.2</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="base fraction\nlegal discard">
+				<doc>fraction of all EEE awaiting disposal that would be legally discarded under average conditions (Business as usual scenario)</doc>
+				<eqn>0.38</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="base fraction\nillegal discard">
+				<doc>included in illegal discard:
+- handing in EEE/WEEE to unauthorized scap collectors
+- dumping (in environment, on the street)
+- disposal in household waste bins</doc>
+				<eqn>0.20</eqn>
+				<units>dmnl</units>
+			</aux>
+			<stock name="EEE lost\nfrom cycle">
+				<eqn>0</eqn>
+				<inflow>illegal_discard_rate</inflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<aux name="policy switch\nright to repair">
+				<eqn>STEP(0, policy_start_time_right_to_repair)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="policy start time\nright to repair">
+				<doc>given value of 512 corresponds to date the right to repair directive entered into force (30 July 2024, effective from august 2024 onwards), alternatively, the date until which member states have to transpose the directive into national rules and apply it can be given (31 July 2026, corresponding to month 536 - effective from August 2026 onwards)</doc>
+				<eqn>512</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="target fraction\nrepair under new policy">
+				<eqn>0.6</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="historical\nfraction to repair">
+				<doc>target value for malfunctioning EEE brought to repair; represents the desired behaviour of consumers under e.g. right to repair directive
+
+--&gt; life time extension through repair; research suggests (SOURCE) that a fraction of users actually intend to repair their products at malfunction but refrain from doing so due to high price, lack of repair facilities, long waiting time, lack of spare parts or software incompatibility (vs. relatively low price, fast delivery and promise of longer life time of new products)
+
+--&gt; behaviour response delay in fraction of people trying to repair first gradually growing as knowledge about right to repair spreads, infrastructure expands and actual behaviour adjusts  
+
+graphical function to show that repair used to be more common, when expanding model to simulation (from 2021 onwards), target repair fraction of e.g. 0,2 has to be added </doc>
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="1"/>
+					<ypts>0.633,0.629,0.629,0.629,0.629,0.629,0.629,0.614,0.612,0.61,0.605,0.6,0.595,0.59,0.588,0.586,0.5835,0.581,0.576,0.5735,0.571,0.569,0.567,0.562,0.5595,0.557,0.552,0.548,0.543,0.543,0.5405,0.538,0.533,0.533,0.529,0.5265,0.524,0.519,0.519,0.514,0.51,0.5075,0.505,0.5025,0.5,0.498333333333333,0.496666666666667,0.495,0.49,0.487,0.484,0.481,0.4785,0.476,0.476,0.4735,0.471,0.469,0.467,0.462,0.457,0.452,0.45,0.448,0.443,0.438,0.433,0.429,0.424,0.419,0.414,0.41,0.405,0.4025,0.4,0.395,0.386,0.381,0.376,0.3735,0.371,0.367,0.362,0.357,0.3525,0.348,0.343,0.338,0.333,0.329,0.327333333333333,0.325666666666667,0.324,0.3215,0.319,0.3165,0.314,0.31,0.305,0.305,0.3025,0.3,0.295,0.29,0.29,0.286,0.2835,0.281,0.2785,0.276,0.271,0.269,0.267,0.262,0.2595,0.257,0.252,0.25,0.248,0.243,0.243,0.243,0.2405,0.238,0.233,0.231,0.229,0.224,0.224,0.224,0.224,0.219,0.217333333333333,0.215666666666667,0.214,0.21,0.21,0.205,0.2025,0.2,0.195,0.19,0.186,0.181,0.179333333333333,0.177666666666667,0.176,0.171,0.167,0.165333333333333,0.163666666666667,0.162,0.157,0.152,0.151,0.15,0.149,0.148,0.143,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.152,0.1545,0.157,0.157,0.157,0.157,0.157,0.157,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.162,0.1595,0.157,0.157,0.1545,0.152,0.152,0.148,0.146333333333333,0.144666666666667,0.143,0.143,0.138,0.138,0.133,0.133,0.133,0.133,0.133,0.133,0.133,0.133,0.133,0.133,0.138,0.138,0.138,0.138,0.143,0.1455,0.148,0.148,0.148,0.152,0.152,0.19,0.1925,0.195,0.2,0.2,0.2,0.205,0.205,0.205,0.205,0.2075,0.21,0.212,0.214,0.214,0.233</ypts>
+				</gf>
+				<units>dmnl</units>
+			</aux>
+			<aux name="order fulfilment time">
+				<eqn>1.5</eqn>
+				<units>month</units>
+			</aux>
+			<stock name="EEE in use\ncohort 1\n0-12">
+				<doc>standard aging chain stock:
+aging rate = stock/transit time
+</doc>
+				<eqn>2380000/7</eqn>
+				<inflow>purchase_rate</inflow>
+				<inflow>replacement_purchase_rate</inflow>
+				<outflow>aging_rate_1to2</outflow>
+				<outflow>malfunction_out_of_aging_c1</outflow>
+				<outflow>preferential_obsolescence_out_of_c1</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE in use\ncohort 2\n13-24">
+				<eqn>2380000/7</eqn>
+				<inflow>aging_rate_1to2</inflow>
+				<outflow>aging_rate_2to3</outflow>
+				<outflow>malfunction_out_of_aging_c2</outflow>
+				<outflow>preferential_obsolescence_out_of_c2</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE in use\ncohort 3\n25-36">
+				<eqn>2380000/7</eqn>
+				<inflow>aging_rate_2to3</inflow>
+				<outflow>aging_rate_3to4</outflow>
+				<outflow>malfunction_out_of_aging_c3</outflow>
+				<outflow>preferential_obsolescence_out_of_c3</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE in use\ncohort 4\n37-48">
+				<eqn>2380000/7</eqn>
+				<inflow>aging_rate_3to4</inflow>
+				<outflow>aging_rate_4to5</outflow>
+				<outflow>malfunction_out_of_aging_c4</outflow>
+				<outflow>preferential_obsolescence_out_of_c4</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE in use\ncohort 5\n49-60">
+				<eqn>2380000/7</eqn>
+				<inflow>aging_rate_4to5</inflow>
+				<outflow>aging_rate_5to6</outflow>
+				<outflow>malfunction_out_of_aging_c5</outflow>
+				<outflow>preferential_obsolescence_out_of_c5</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE in use\ncohort 6\n61-72">
+				<eqn>2380000/7</eqn>
+				<inflow>aging_rate_5to6</inflow>
+				<outflow>aging_rate_6to7</outflow>
+				<outflow>malfunction_out_of_aging_c6</outflow>
+				<outflow>preferential_obsolescence_out_of_c6</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<stock name="EEE in use\ncohort 7\n73+">
+				<eqn>2380000/7</eqn>
+				<inflow>aging_rate_6to7</inflow>
+				<outflow>malfunction_out_of_cohort_7</outflow>
+				<outflow>preferential_obsolescence_out_of_c7</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="aging rate\n1to2">
+				<eqn>&quot;EEE_in_use_cohort_1_0-12&quot;/cohort_width</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="aging rate\n2to3">
+				<eqn>&quot;EEE_in_use_cohort_2_13-24&quot;/cohort_width</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="aging rate\n3to4">
+				<eqn>&quot;EEE_in_use_cohort_3_25-36&quot;/cohort_width</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="aging rate\n4to5">
+				<eqn>&quot;EEE_in_use_cohort_4_37-48&quot;/cohort_width</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="aging rate\n5to6">
+				<eqn>&quot;EEE_in_use_cohort_5_49-60&quot;/cohort_width</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="aging rate\n6to7">
+				<eqn>&quot;EEE_in_use_cohort_6_61-72&quot;/cohort_width</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="Weibull Shape\nParameter">
+				<doc>The Weibull shape parameter controls how the failure rate changes over time;
+parameter at 2 means potential for malfunction is increasing, depicting wear-out;
+the higher the parameter, the</doc>
+				<eqn>3</eqn>
+				<init_eqn>2.5</init_eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="Weibull Scale\nParameter">
+				<doc>this marks the characteristic product life time - the age at which around 63.2% of products have failed. It is related to (but not equal to) average_time_to_malfunction of 36 months
+
+how was the 40,6 months calculated?
+η (eta) = the characteristic life 
+Γ (gamma function for weibull shapeparameter β = 2.5)
+η back-calculate from the mean of a Weibull distribution:
+
+Weibull mean failure time = η × Γ(1 + 1/β)
+
+
+Weibull CDF
+F(t) = 1 − exp(−(t/η)^β)
+</doc>
+				<eqn>average_technical_product_life_time/0.893</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 1">
+				<doc>auxiliary for the representative age (midpoint) of the first cohort of products in use (0-12 months)</doc>
+				<eqn>6</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 2">
+				<doc>auxiliary for the representative age (midpoint) of the second cohort of products in use (13-24 months)</doc>
+				<eqn>18</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 3">
+				<doc>auxiliary for the representative age (midpoint) of the third cohort of products in use (25-36 months)</doc>
+				<eqn>30</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 4">
+				<doc>auxiliary for the representative age (midpoint) of the fourth cohort of products in use (37-48 months)</doc>
+				<eqn>42</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 5">
+				<doc>auxiliary for the representative age (midpoint) of the fifth cohort of products in use (49-60 months)</doc>
+				<eqn>54</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 6">
+				<doc>auxiliary for the representative age (midpoint) of the sixth cohort of products in use (61-72 months)</doc>
+				<eqn>66</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="age midpoint\ncohort 7">
+				<doc>auxiliary for the representative age (midpoint) of the seventh cohort of products in use (73+ months)</doc>
+				<eqn>84</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 1">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_1/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 2">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_2/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 3">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_3/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 4">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_4/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 5">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_5/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 6">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_6/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="malfunction rate\ncohort 7">
+				<eqn>(Weibull_Shape_Parameter/Weibull_Scale_Parameter)*(age_midpoint_cohort_7/Weibull_Scale_Parameter)^(Weibull_Shape_Parameter-1)</eqn>
+				<units>1/month</units>
+			</aux>
+			<flow name="malfunction out\nof cohort 7">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_7_73+&quot;*malfunction_rate_cohort_7)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="malfunction out\nof aging c1">
+				<doc>malfunction_out_cN = EEE_in_use_cN × (Weibull_Shape_Parameter / Weibull_Scale_Parameter) 
+× (t_mid_N /Weibull_Scale_Parameter)^(Weibull_Shape_Parameter − 1)
+
+assumption: 30% malfunction at 36 month (see weibull Shape and Scale parameter)
+
+
+
+
+</doc>
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_1_0-12&quot;*malfunction_rate_cohort_1)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="malfunction out\nof aging c2">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_2_13-24&quot;*malfunction_rate_cohort_2)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="malfunction out\nof aging c3">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_3_25-36&quot;*malfunction_rate_cohort_3)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="malfunction out\nof aging c4">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_4_37-48&quot;*malfunction_rate_cohort_4)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="malfunction out\nof aging c5">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_5_49-60&quot;*malfunction_rate_cohort_5)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="malfunction out\nof aging c6">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_6_61-72&quot;*malfunction_rate_cohort_6)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="total EEE in active use">
+				<eqn>&quot;EEE_in_use_cohort_1_0-12&quot;+&quot;EEE_in_use_cohort_2_13-24&quot;+&quot;EEE_in_use_cohort_3_25-36&quot;+&quot;EEE_in_use_cohort_4_37-48&quot;+&quot;EEE_in_use_cohort_5_49-60&quot;+&quot;EEE_in_use_cohort_6_61-72&quot;+&quot;EEE_in_use_cohort_7_73+&quot;+EEE_in_second_use+&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;</eqn>
+				<units>product</units>
+			</aux>
+			<group name="Product Age Cohorts to\nmalfunction Distribution" run="false">
+				<format precision="auto"/>
+				<entity name="age_midpoint_cohort_1"/>
+				<entity name="age_midpoint_cohort_2"/>
+				<entity name="age_midpoint_cohort_3"/>
+				<entity name="age_midpoint_cohort_4"/>
+				<entity name="age_midpoint_cohort_5"/>
+				<entity name="age_midpoint_cohort_6"/>
+				<entity name="age_midpoint_cohort_7"/>
+				<entity name="Delay_2_OOUF"/>
+				<entity name="Delay_3_OOUF"/>
+				<entity name="malfunction_rate_cohort_1"/>
+				<entity name="malfunction_rate_cohort_2"/>
+				<entity name="malfunction_rate_cohort_3"/>
+				<entity name="malfunction_rate_cohort_4"/>
+				<entity name="malfunction_rate_cohort_5"/>
+				<entity name="malfunction_rate_cohort_6"/>
+				<entity name="malfunction_rate_cohort_7"/>
+				<entity name="Weibull_Scale_Parameter"/>
+				<entity name="Weibull_Shape_Parameter"/>
+			</group>
+			<flow name="preferential obsolescence\nout of c1">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_1_0-12&quot;*obsolescence_weight_c1/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="preferential obsolescence\nout of c2">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_2_13-24&quot;*obsolescence_weight_c2/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="preferential obsolescence\nout of c3">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_3_25-36&quot;*obsolescence_weight_c3/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="preferential obsolescence\nout of c4">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_4_37-48&quot;*obsolescence_weight_c4/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="preferential obsolescence\nout of c5">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_5_49-60&quot;*obsolescence_weight_c5/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="preferential obsolescence\nout of c6">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_6_61-72&quot;*obsolescence_weight_c6/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="preferential obsolescence\nout of c7">
+				<eqn>MAX(0, &quot;EEE_in_use_cohort_7_73+&quot;*obsolescence_weight_c7/average_time_of_early_replacement)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="obsolescence\nweight c1">
+				<eqn>0.05</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="obsolescence\nweight c2">
+				<eqn>0.25</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="obsolescence\nweight c3">
+				<eqn>0.28</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="obsolescence\nweight c4">
+				<eqn>0.35</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="obsolescence\nweight c5">
+				<eqn>0.35</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="obsolescence\nweight c6">
+				<eqn>0.45</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="obsolescence\nweight c7">
+				<eqn>0.7</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="total preferential\nobsolescence rate">
+				<eqn>preferential_obsolescence_out_of_c1+preferential_obsolescence_out_of_c2+preferential_obsolescence_out_of_c3+preferential_obsolescence_out_of_c4+preferential_obsolescence_out_of_c5+preferential_obsolescence_out_of_c6+preferential_obsolescence_out_of_c7</eqn>
+				<units>product/month</units>
+			</aux>
+			<flow name="replacement\npurchase rate">
+				<doc>calculates the potential of replacement acquisitions: 
+when a device is broken and not repaired, when a device is no longer attractive but functional and substituted with a newer one, when a device is no longer attractive but functional but not passed on to another potential user
+
+
+slight inconsistency: when e preferential obsolete EEE is passed on, the person receiving it might not be receiving a replacement device, but for them a new device, but they will not buy a new device from the market, hence it is a replacement for new acquisition, just not in the sense of the model logic where a replacement purchase is meant to substitute a device already owned before 
+--&gt; but works for counting the amount of devices in rotation</doc>
+				<eqn>MIN(MAX(0, &quot;EEE_no_longer_functional-3&quot;*(1-Tendency_to_repair)*&quot;decision_processing_rate_non-functional&quot;+&quot;EEE_out_of_use_functional-3&quot;*(1-fraction_passed_on)*fraction_replacing_while_also_hoarding*decision_processing_rate_functional),  MAX(0, EEE_on_market/order_fulfilment_time-purchase_rate))</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="non-functional to\ndiscard rate">
+				<eqn>MAX(0, &quot;EEE_no_longer_functional-3&quot;*&quot;fraction_to_discard_non-functional&quot;*&quot;decision_processing_rate_non-functional&quot;)</eqn>
+				<units>product/month</units>
+			</flow>
+			<stock name="EEE in\nsecond use">
+				<doc>Second-use devices arrive with already-heterogeneous ages and histories (some freshly repaired, some passed on after 5 years). 
+That variance is already &quot;baked in&quot; at entry. There is no clean starting point the way there is at first purchase, a single stock is okay
+
+-&gt; The residence-time problem is smaller. Second-use periods tend to be shorter and more variable than first-use periods. The exponential product failure assumption matters less when the mean duration is short.
+
+The failure-rate driver is device age at entry, not time-in-second-use! 
+
+The elevated failure probability to model is therefore a consequence of the device being old, which is already captured by using a higher second_use_failure_rate parameter relative to first use.
+
+Also, age is not precisely known. Devices enter the second-use stock from both repair_completion_rate and pass_on_rate, which themselves come from multiple first-use cohorts. 
+Adding a 3-cohort aging chain doubles or triples the number of stocks/flows in second use. That complexity is only justified if there is empirical data on second-use duration distributions to calibrate against.</doc>
+				<eqn>0</eqn>
+				<inflow>EEE_second_use_rate</inflow>
+				<outflow>second_use_failure_rate</outflow>
+				<outflow>second_use_end_of_use_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="second use\nfailure rate">
+				<eqn>EEE_in_second_use*second_use_failure_fraction/average_second_use_time</eqn>
+				<units>product/month</units>
+			</flow>
+			<flow name="second use\nend of use rate">
+				<eqn>MAX(0, EEE_in_second_use*(1-second_use_failure_fraction)/average_second_use_time)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="second use\nfailure fraction">
+				<eqn>0.65</eqn>
+				<units>dmnl</units>
+			</aux>
+			<stock name="EEE repaired\nreturning to\nfirst user\n(continued first\nuse phase)">
+				<eqn>0</eqn>
+				<inflow>repair_completion_rate</inflow>
+				<outflow>repaired_first_use_malfunction_rate</outflow>
+				<outflow>repaired_first_use_preferential_obsolescence_rate</outflow>
+				<non_negative/>
+				<units>product</units>
+			</stock>
+			<flow name="EEE repaired for\nsecond use rate">
+				<eqn>total_repair_completion_rate*fraction_of_successful_repair*(1-fraction_staying_with_first_user)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="fraction staying with first user">
+				<eqn>0.85</eqn>
+				<units>dmnl</units>
+			</aux>
+			<flow name="repaired first use\nmalfunction rate">
+				<eqn>&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;*repaired_failure_parameter</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="repaired failure\nparameter">
+				<eqn>0.05</eqn>
+				<units>1/month</units>
+			</aux>
+			<aux name="fraction replacing\nwhile also hoarding">
+				<eqn>0.5</eqn>
+				<units>dmnl</units>
+			</aux>
+			<flow name="repaired first use\npreferential obsolescence rate">
+				<eqn>&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;*total_preferential_obsolescence_rate*obsolescence_weight_c7</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="target fraction\ntendency to hoard">
+				<eqn>IF(policy_switch_hoarding=1) THEN(target_fraction_hoarding_under_new_policy) ELSE (historical_tendency_to_hoard)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<stock name="Tendency to Hoard">
+				<doc>strength of the psychological attachment to keeping devices
+(the higher the tendency, the more hoarding)</doc>
+				<eqn>MIN(1,  MAX(0, 0.5))</eqn>
+				<inflow>Tendency_to_hoard_adjustment_rate</inflow>
+				<non_negative/>
+				<units>dmnl</units>
+			</stock>
+			<flow name="Tendency to hoard\nadjustment rate">
+				<eqn>(target_fraction_tendency_to_hoard-Tendency_to_Hoard)/behaviour_change_time_hoarding</eqn>
+				<units>1/month</units>
+			</flow>
+			<aux name="behaviour change time\nhoarding">
+				<eqn>50</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="historical\ntendency to hoard">
+				<eqn>TIME</eqn>
+				<gf>
+					<xscale min="0" max="480"/>
+					<yscale min="0" max="1"/>
+					<ypts>0.552,0.562,0.505,0.514,0.552,0.562,0.562,0.552,0.524,0.538,0.581</ypts>
+				</gf>
+				<units>dmnl</units>
+			</aux>
+			<aux name="policy switch\nhoarding">
+				<eqn>STEP(0, policy_start_time_hoarding)</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="target fraction\nhoarding under new policy">
+				<eqn>0.15</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="policy start time\nhoarding">
+				<eqn>512</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="baseline fraction\nhoarded eventually repaired">
+				<eqn>0.005</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="cohort width">
+				<eqn>12</eqn>
+				<units>month</units>
+			</aux>
+			<flow name="EEE ready for second use but\nnot used rate">
+				<eqn>EEE_available_for_second_use*(1-fraction_EEE_for_second_use_actually_used)/average_dwell_time_second_use_not_used</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="average dwell time\nsecond use not used">
+				<eqn>12</eqn>
+				<units>month</units>
+			</aux>
+			<flow name="second use\nnot sold">
+				<eqn>MAX(0, EEE_available_for_second_use * (1 - fraction_EEE_for_second_use_actually_used) * (1-fraction_not_sold_to_functional_chain) / average_time_until_second_use_dead_stock_clearance)</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="average time until\nsecond use dead stock\nclearance">
+				<eqn>8</eqn>
+				<units>month</units>
+			</aux>
+			<flow name="EEE turning to\ndead stock rate">
+				<eqn>EEE_on_market*fraction_EEE_not_sold/average_time_until_dead_stock_clearance</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="fraction EEE\nnot sold">
+				<eqn>0.02</eqn>
+				<units>dmnl</units>
+			</aux>
+			<aux name="average time until\ndead stock clearance">
+				<eqn>18</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="indicated desired EEE\non market">
+				<eqn>(purchase_rate+replacement_purchase_rate)*demand_perception_time</eqn>
+				<units>product</units>
+			</aux>
+			<aux name="demand perception time">
+				<eqn>3</eqn>
+				<units>month</units>
+			</aux>
+			<stock name="desired\nEEE on market\n(demand)">
+				<doc>desired EEE on market vs. desired EEE per capita:
+on market is amount companies would like to have ready to sell</doc>
+				<eqn>INIT(indicated_desired_EEE_on_market)</eqn>
+				<inflow>Change_in_desired_EEE_on_market</inflow>
+				<units>product</units>
+			</stock>
+			<flow name="Change in desired\nEEE on market">
+				<eqn>(indicated_desired_EEE_on_market-&quot;desired_EEE_on_market_(demand)&quot;)/desire_adjustment_time</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="desire adjustment time">
+				<eqn>6</eqn>
+				<units>month</units>
+			</aux>
+			<aux name="indicated\nproduction rate">
+				<doc>rate answers: &quot;How many units would manufacturers try to produce this period, if materials were not a constraint?&quot;
+--&gt; unconstrained production target
+
+
+we have total demand from market/current sales --&gt; purchase rate + replacement purchase rate
+and
+Production lag --&gt; not instant match of demand; (desired − actual) / adjustment_time — correct any gap between the desired and actual shelf inventory, positive when understocked, negative when overstocked
+and
+maximum production capacity --&gt; physical capacity ceiling, the most that can be produced
+
+</doc>
+				<eqn>MIN(maximum_production_capacity, MAX(0, (&quot;desired_EEE_on_market_(demand)&quot;-EEE_on_market)/time_to_adjust_production+purchase_rate+replacement_purchase_rate))</eqn>
+				<units>product/month</units>
+			</aux>
+			<group name="demand" run="false">
+				<format precision="auto"/>
+				<entity name='"desired_EEE_on_market_(demand)"'/>
+				<entity name="Change_in_desired_EEE_on_market"/>
+				<entity name="demand_perception_time"/>
+				<entity name="desire_adjustment_time"/>
+				<entity name="indicated_desired_EEE_on_market"/>
+			</group>
+			<group name="Repair" run="false">
+				<format precision="auto"/>
+				<entity name="behaviour_change_time_repair"/>
+				<entity name="historical_fraction_to_repair"/>
+				<entity name="policy_start_time_right_to_repair"/>
+				<entity name="policy_switch_right_to_repair"/>
+				<entity name="target_fraction_repair_under_new_policy"/>
+				<entity name="target_fraction_to_repair"/>
+				<entity name="Tendency_to_repair"/>
+				<entity name="tendency_to_repair_adjustment_rate"/>
+			</group>
+			<group name="Hoarding" run="false">
+				<format precision="auto"/>
+				<entity name="behaviour_change_time_hoarding"/>
+				<entity name="historical_tendency_to_hoard"/>
+				<entity name="policy_start_time_hoarding"/>
+				<entity name="policy_switch_hoarding"/>
+				<entity name="target_fraction_hoarding_under_new_policy"/>
+				<entity name="target_fraction_tendency_to_hoard"/>
+				<entity name="Tendency_to_Hoard"/>
+				<entity name="Tendency_to_hoard_adjustment_rate"/>
+			</group>
+			<aux name="material availability\nratio">
+				<doc>ratio scales down the unconstrained production target of the indicated production rate when materials become scarce relative to demand
+--&gt; actual production rate after material constraints are applied</doc>
+				<eqn>MIN(1,  maximum_production_from_materials/MAX(indicated_production_rate, 1))</eqn>
+				<units>dmnl</units>
+			</aux>
+			<stock name="EEE dead stock">
+				<eqn>0</eqn>
+				<inflow>EEE_turning_to_dead_stock_rate</inflow>
+				<outflow>dead_stock_to_disposal_rate</outflow>
+				<units>product</units>
+			</stock>
+			<flow name="dead stock to\ndisposal rate">
+				<eqn>EEE_dead_stock/average_time_until_dead_stock_clearance</eqn>
+				<units>product/month</units>
+			</flow>
+			<aux name="fraction not sold to functional chain">
+				<eqn>0.5</eqn>
+				<units>dmnl</units>
+			</aux>
+		</variables>
+		<views>
+			<style color="black" background="white" font_style="normal" font_weight="normal" text_decoration="none" text_align="center" vertical_text_align="center" font_color="black" font_family="Arial" font_size="10pt" padding="2" border_color="black" border_width="thin" border_style="none">
+				<text_box color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt"/>
+				<isee:loop_indicator color="black" background="white" vertical_text_align="top" font_size="12pt"/>
+				<numeric_display color="white" background="white" font_size="12pt" border_width="thin" border_style="solid" isee:transparent="false" isee:show_divider="true" isee:show_bounding_box="true" label_side="left"/>
+				<graph color="black" background="white" font_size="12pt" axis_color="#666666" grid_color="#C8C8C8" isee:graph_area_color="white" legend_position="bottom" isee:transparent="false" isee:hide_border="false" axis_title_font_style="normal" axis_title_font_weight="normal" axis_title_text_decoration="none" axis_title_text_align="center" axis_title_vertical_text_align="center" axis_title_font_color="black" axis_title_font_family="Arial" axis_title_font_size="12pt" axis_title_text_padding="2" axis_title_text_border_color="black" axis_title_text_border_width="thin" axis_title_text_border_style="none" axis_label_font_style="normal" axis_label_font_weight="normal" axis_label_text_decoration="none" axis_label_text_align="center" axis_label_vertical_text_align="center" axis_label_font_color="black" axis_label_font_family="Arial" axis_label_font_size="9pt" axis_label_text_padding="2" axis_label_text_border_color="black" axis_label_text_border_width="thin" axis_label_text_border_style="none">
+					<isee:series_styles>
+						<isee:series_style color="blue" thickness="1"/>
+						<isee:series_style color="red" thickness="1" pen_style="dot_dashed"/>
+						<isee:series_style color="fuchsia" thickness="1" pen_style="dotted"/>
+						<isee:series_style color="#008F44" thickness="1" pen_style="dashed"/>
+						<isee:series_style color="#FF7F00" thickness="1"/>
+						<isee:series_style color="#7F00FF" thickness="1" pen_style="dot_dashed"/>
+						<isee:series_style color="#0CA0FF" thickness="1" pen_style="dotted"/>
+						<isee:series_style color="lime" thickness="1" pen_style="dashed"/>
+						<isee:series_style color="#FF007F" thickness="1"/>
+						<isee:series_style color="aqua" thickness="1" pen_style="dot_dashed"/>
+						<isee:series_style color="#F586FF" thickness="1" pen_style="dotted"/>
+						<isee:series_style color="black" thickness="1" pen_style="dashed"/>
+						<isee:series_style color="#C8C8C8" thickness="1"/>
+					</isee:series_styles>
+				</graph>
+				<table color="black" background="#E0E0E0" text_align="right" font_size="12pt" orientation="vertical" wrap_text="false" isee:auto_fit="true" isee:use_alternate_row_colors="false" isee:unlimited_table_length="false" blank_column_width="80" column_width="160" interval="1" report_balances="beginning" report_flows="instantaneous" header_font_style="normal" header_font_weight="normal" header_text_decoration="none" header_text_align="center" header_vertical_text_align="center" header_font_color="black" header_font_family="Arial" header_font_size="12pt" header_text_padding="2" header_text_border_color="black" header_text_border_width="thin" header_text_border_style="none"/>
+				<button color="black" background="#E0E0E0" font_size="12pt" border_width="thin" border_style="solid" transparent="false" corner_radius="0" isee:flat="false" icon_side="top" isee:highlight_on_hover="false" isee:highlight_color="#959595"/>
+				<isee:annotation color="black" background="#E0E0E0" font_size="12pt" border_width="thin" border_style="solid" transparent="false" corner_radius="0" isee:flat="false" icon_side="top" isee:highlight_on_hover="false" isee:highlight_color="#959595" popup_corner_radius="0" popup_background_color="#FFFECF"/>
+				<slider color="#66CC66" background="#E0E0E0" font_size="12pt" num_ticks="3" label_side="top" wrap_title="true" vertical="false" isee:fancy_appearance="false" isee:show_hover_tip="when_deciding" input_expands="true" input_width="100"/>
+				<isee:stacked_container color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt" padding="6 8" border_color="#999999" border_width="thin" border_style="solid" item_spacing="0" corner_radius="4" selected_item_color="black" selected_item_background="white" item_background="#DDDDDD" transparent_bg="false"/>
+				<isee:dual_slider color="#66CC66" background="silver" font_size="12pt" num_ticks="3" label_side="top" wrap_title="true" isee:show_hover_tip="when_deciding" input_expands="true" input_width="100"/>
+				<isee:sim_speed_slider color="black" background="white"/>
+				<isee:time_slider color="#E95F74" background="silver"/>
+				<isee:pie_input color="black" background="white" font_size="12pt" legend_position="bottom" isee:transparent="false"/>
+				<knob color="#66CC66" background="#E0E0E0" font_size="12pt" label_side="bottom" wrap_title="true"/>
+				<numeric_input color="black" background="#E0E0E0" font_size="12pt" label_side="left" wrap_title="true" input_expands="false" input_width="100"/>
+				<isee:dropdown_input color="black" background="#E0E0E0" font_size="12pt" label_side="left" wrap_title="true" input_expands="false" input_width="100"/>
+				<switch color="black" background="#E0E0E0" font_size="12pt" label_side="top" wrap_title="true" isee:appearance="switch" isee:on_color="green"/>
+				<options color="black" background="white" appearance="radio-buttons" arrangement="vertical"/>
+				<graphical_input color="black" background="#E0E0E0" font_size="12pt" isee:show_hover_tip="true"/>
+				<group_input color="black" background="#E0E0E0" font_size="12pt"/>
+				<lamp color="black" background="white" font_size="9pt"/>
+				<gauge color="black" background="white" font_size="9pt" needle_color="#F09F72" bar_color="#EEEEEE" bar_progress_color="black" appearance="radial" num_major_ticks="11" num_minor_ticks="1" show_numeric_value="true"/>
+				<isee:spatial_map color="black" background="white" font_size="12pt"/>
+				<isee:animation_object color="black" background="white" font_size="12pt"/>
+				<isee:navigation_widget color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt" padding="6 8" border_color="#999999" border_width="thin" border_style="solid" item_spacing="6" appearance="tabs" corner_radius="4" selected_item_color="black" selected_item_background="white" item_background="#DDDDDD" transparent_bg="false"/>
+				<isee:shape color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt" border_width="thin" border_style="solid" opacity="1" transparent_background="true" corner_radius="1"/>
+				<isee:selector color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt"/>
+				<isee:iframe color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt" border_width="thin" border_style="solid"/>
+				<isee:financial_table color="black" background="#E0E0E0" text_align="right" font_size="12pt" hide_border="false" auto_fit="true" first_column_width="250" other_column_width="100" header_font_style="normal" header_font_weight="bold" header_text_decoration="none" header_text_align="center" header_vertical_text_align="center" header_font_color="black" header_font_family="Arial" header_font_size="14pt" header_text_padding="2" header_text_border_color="black" header_text_border_width="thin" header_text_border_style="none"/>
+			</style>
+			<view isee:show_pages="false" background="white" page_width="1123" page_height="793" isee:page_cols="10" isee:page_rows="5" isee:scroll_y="1308.75" zoom="80" isee:popup_graphs_are_comparative="true" isee:enable_non_negative_highlights="false" type="stock_flow">
+				<style color="black" background="white" font_style="normal" font_weight="normal" text_decoration="none" text_align="center" vertical_text_align="center" font_color="black" font_family="Arial" font_size="10pt" padding="2" border_color="black" border_width="thin" border_style="none">
+					<stock color="blue" background="white" font_color="blue" font_size="12pt" label_side="top">
+						<shape type="rectangle" width="45" height="35"/>
+					</stock>
+					<flow color="blue" background="white" font_color="blue" font_size="12pt" label_side="bottom">
+						<shape type="circle" radius="18"/>
+					</flow>
+					<isee:placeholder color="#228B22" background="white" font_color="#228B22" font_size="12pt" label_side="bottom"/>
+					<module color="blue" background="white" font_color="blue" font_size="12pt" label_side="top">
+						<shape type="rectangle" width="55" height="45"/>
+					</module>
+					<aux color="blue" background="white" font_color="blue" font_size="12pt" label_side="bottom">
+						<shape type="circle" radius="18"/>
+					</aux>
+					<group color="red" background="white" font_color="red" font_size="12pt"/>
+					<connector color="#FF007F" background="white" font_color="#FF007F" font_size="12pt" isee:thickness="1"/>
+					<text_box color="black" background="white" text_align="left" vertical_text_align="top" font_size="12pt"/>
+					<isee:loop_indicator color="black" background="white" vertical_text_align="top" font_size="12pt"/>
+					<numeric_display color="white" background="white" font_size="12pt" border_width="thin" border_style="solid" isee:transparent="false" isee:show_divider="true" isee:show_bounding_box="true" label_side="left"/>
+					<graph color="black" background="white" font_size="12pt" axis_color="#666666" grid_color="#C8C8C8" isee:graph_area_color="white" legend_position="bottom" isee:transparent="false" isee:hide_border="false" axis_title_font_style="normal" axis_title_font_weight="normal" axis_title_text_decoration="none" axis_title_text_align="center" axis_title_vertical_text_align="center" axis_title_font_color="black" axis_title_font_family="Arial" axis_title_font_size="12pt" axis_title_text_padding="2" axis_title_text_border_color="black" axis_title_text_border_width="thin" axis_title_text_border_style="none" axis_label_font_style="normal" axis_label_font_weight="normal" axis_label_text_decoration="none" axis_label_text_align="center" axis_label_vertical_text_align="center" axis_label_font_color="black" axis_label_font_family="Arial" axis_label_font_size="9pt" axis_label_text_padding="2" axis_label_text_border_color="black" axis_label_text_border_width="thin" axis_label_text_border_style="none">
+						<isee:series_styles>
+							<isee:series_style color="blue" thickness="1"/>
+							<isee:series_style color="red" thickness="1" pen_style="dot_dashed"/>
+							<isee:series_style color="fuchsia" thickness="1" pen_style="dotted"/>
+							<isee:series_style color="#008F44" thickness="1" pen_style="dashed"/>
+							<isee:series_style color="#FF7F00" thickness="1"/>
+							<isee:series_style color="#7F00FF" thickness="1" pen_style="dot_dashed"/>
+							<isee:series_style color="#0CA0FF" thickness="1" pen_style="dotted"/>
+							<isee:series_style color="lime" thickness="1" pen_style="dashed"/>
+							<isee:series_style color="#FF007F" thickness="1"/>
+							<isee:series_style color="aqua" thickness="1" pen_style="dot_dashed"/>
+							<isee:series_style color="#F586FF" thickness="1" pen_style="dotted"/>
+							<isee:series_style color="black" thickness="1" pen_style="dashed"/>
+							<isee:series_style color="#C8C8C8" thickness="1"/>
+						</isee:series_styles>
+					</graph>
+					<table color="black" background="#E0E0E0" text_align="right" font_size="12pt" orientation="vertical" wrap_text="false" isee:auto_fit="true" isee:use_alternate_row_colors="false" isee:unlimited_table_length="false" blank_column_width="80" column_width="160" interval="1" report_balances="beginning" report_flows="instantaneous" header_font_style="normal" header_font_weight="normal" header_text_decoration="none" header_text_align="center" header_vertical_text_align="center" header_font_color="black" header_font_family="Arial" header_font_size="12pt" header_text_padding="2" header_text_border_color="black" header_text_border_width="thin" header_text_border_style="none"/>
+				</style>
+				<aux label_angle="17.6126" x="231.334" y="1743.25" name="EEE in use\nper capita"/>
+				<stock label_side="center" x="3004.88" y="2111.5" width="400" height="112" name="EEE\nawaiting\ndisposal"/>
+				<flow label_side="center" x="505.146" y="2035" width="42" height="42" name="purchase rate">
+					<pts>
+						<pt x="303.292" y="2056"/>
+						<pt x="749" y="2056"/>
+					</pts>
+				</flow>
+				<flow label_side="center" x="2901.96" y="2443" width="45.3333" height="45.3333" name="functional to\ndiscard rate">
+					<pts>
+						<pt x="2773" y="2465.67"/>
+						<pt x="3064.25" y="2465.67"/>
+						<pt x="3064.25" y="2223.5"/>
+					</pts>
+				</flow>
+				<aux label_side="top" x="405.063" y="1833" name="population"/>
+				<connector uid="7" angle="275.685">
+					<from>population</from>
+					<to>purchase_rate</to>
+				</connector>
+				<stock label_side="center" x="223.292" y="2036.25" width="80" height="100" name="EEE on market"/>
+				<stacked_container uid="12" x="5241.24" y="2496.94" width="619.99" height="341.846">
+					<graph width="619.99" height="341.846" comparative="true" type="time_series" show_grid="true" isee:tick_type="none" include_units_in_legend="false" plot_numbers="false" isee:label_pie_slices="false" isee:show_pie_borders="true" num_x_grid_lines="5" num_y_grid_lines="5" num_x_labels="5" num_y_labels="5" isee:fill_intensity="0.1" isee:allow_zero_axis="true" left_axis_multi_scale="false" left_axis_auto_scale="true" left_include_units="true" right_axis_multi_scale="false" right_axis_auto_scale="true" right_include_units="true">
+						<plot color="blue" isee:keep_zero_visible="true" pen_width="1" index="0" show_y_axis="true">
+							<entity name="EEE_awaiting_disposal"/>
+						</plot>
+					</graph>
+				</stacked_container>
+				<aux label_side="bottom" x="4312.5" y="193.292" name="average time of early replacement"/>
+				<flow label_side="center" x="124.771" y="2065.25" width="42" height="42" name="production rate">
+					<pts>
+						<pt x="56.25" y="2086.25"/>
+						<pt x="223.292" y="2086.25"/>
+					</pts>
+				</flow>
+				<connector uid="18" angle="147.694">
+					<from>purchase_rate</from>
+					<to>indicated_production_rate</to>
+				</connector>
+				<stock label_side="center" x="2540.36" y="1861.61" width="80" height="100" name="EEE\nin repair"/>
+				<flow label_side="center" x="2369.82" y="1861.5" width="42" height="42" name="repair\ncompletion\nrate">
+					<pts>
+						<pt x="2540.36" y="1882.5"/>
+						<pt x="2241.29" y="1882.5"/>
+					</pts>
+				</flow>
+				<aux x="2477.55" y="2035" name="average\nrepair time"/>
+				<aux label_side="top" x="2266.24" y="1955.25" name="fraction of\nsuccessful repair"/>
+				<connector uid="19" angle="51.1844">
+					<from>fraction_of_successful_repair</from>
+					<to>repair_completion_rate</to>
+				</connector>
+				<connector uid="20" angle="18.4993">
+					<from>average_repair_time</from>
+					<to>total_repair_completion_rate</to>
+				</connector>
+				<connector uid="21" angle="231.414">
+					<from>EEE_in_repair</from>
+					<to>total_repair_completion_rate</to>
+				</connector>
+				<aux label_side="top" x="2527.86" y="2017" name="total repair\ncompletion rate"/>
+				<connector uid="27" angle="172.923">
+					<from>total_repair_completion_rate</from>
+					<to>repair_completion_rate</to>
+				</connector>
+				<flow label_side="center" x="2812.31" y="1929" width="42" height="42" name="failed repair to\ndiscard rate">
+					<pts>
+						<pt x="2620.36" y="1950"/>
+						<pt x="3034.25" y="1950"/>
+						<pt x="3034.25" y="2111.5"/>
+					</pts>
+				</flow>
+				<connector uid="28" angle="356.018">
+					<from>total_repair_completion_rate</from>
+					<to>failed_repair_to_discard_rate</to>
+				</connector>
+				<connector uid="29" angle="42.9878">
+					<from>
+						<alias uid="84"/>
+					</from>
+					<to>failed_repair_to_discard_rate</to>
+				</connector>
+				<stacked_container uid="35" x="5234.63" y="1787.08" width="623.07" height="308.333">
+					<graph width="623.07" height="308.333" type="time_series" show_grid="true" isee:tick_type="none" include_units_in_legend="false" plot_numbers="false" isee:label_pie_slices="false" isee:show_pie_borders="true" num_x_grid_lines="5" num_y_grid_lines="5" num_x_labels="5" num_y_labels="3" title="EEE in Repair" isee:fill_intensity="0.1" x_axis_title="Time in months" isee:allow_zero_axis="true" left_axis_multi_scale="false" left_axis_auto_scale="true" left_include_units="true" right_axis_multi_scale="false" right_axis_auto_scale="true" right_include_units="true">
+						<plot color="blue" isee:keep_zero_visible="true" pen_width="1" index="0" show_y_axis="true">
+							<entity name="EEE_in_repair"/>
+						</plot>
+						<plot color="red" pen_style="dot_dashed" isee:keep_zero_visible="true" pen_width="1" index="1" show_y_axis="true">
+							<entity name="EEE_awaiting_disposal"/>
+						</plot>
+					</graph>
+				</stacked_container>
+				<stacked_container uid="37" x="5240.3" y="2146.75" width="621.87" height="293.5">
+					<graph width="621.87" height="293.5" comparative="true" type="time_series" show_grid="false" isee:tick_type="none" include_units_in_legend="false" plot_numbers="false" isee:label_pie_slices="false" isee:show_pie_borders="true" num_x_grid_lines="0" num_y_grid_lines="0" num_x_labels="5" num_y_labels="3" isee:fill_intensity="0.1" isee:allow_zero_axis="true" left_axis_multi_scale="false" left_axis_auto_scale="true" left_include_units="true" right_axis_multi_scale="false" right_axis_auto_scale="true" right_include_units="true">
+						<plot color="blue" isee:keep_zero_visible="true" pen_width="1" index="0" show_y_axis="true">
+							<entity name="EEE_in_use_per_capita"/>
+						</plot>
+					</graph>
+				</stacked_container>
+				<aux label_side="right" x="2711.34" y="1844.5" name="decision time\nnonfunctional"/>
+				<connector uid="49" angle="107.747">
+					<from>decision_time_nonfunctional</from>
+					<to>&quot;decision_processing_rate_non-functional&quot;</to>
+				</connector>
+				<aux label_angle="84.1833" x="285.355" y="1576" name="desired EEE\nper capita"/>
+				<aux label_side="bottom" x="338.188" y="1652.17" name="EEE gap per capita"/>
+				<aux label_side="top" x="514.355" y="1714.5" name="aquisition adjustment time"/>
+				<connector uid="52" angle="338.273">
+					<from>desired_EEE_per_capita</from>
+					<to>EEE_gap_per_capita</to>
+				</connector>
+				<connector uid="59" angle="76.473">
+					<from>EEE_in_use_per_capita</from>
+					<to>EEE_gap_per_capita</to>
+				</connector>
+				<aux label_side="bottom" x="468" y="1783.58" name="gap closing\nacquisition"/>
+				<connector uid="60" angle="346.237">
+					<from>EEE_gap_per_capita</from>
+					<to>gap_closing_acquisition</to>
+				</connector>
+				<connector uid="61" angle="236.137">
+					<from>aquisition_adjustment_time</from>
+					<to>gap_closing_acquisition</to>
+				</connector>
+				<connector uid="63" angle="294.41">
+					<from>gap_closing_acquisition</from>
+					<to>purchase_rate</to>
+				</connector>
+				<flow label_side="center" x="2552" y="1773.03" width="42" height="42" name="to repair\nrate">
+					<pts>
+						<pt x="2573" y="1726.44"/>
+						<pt x="2573" y="1861.61"/>
+					</pts>
+				</flow>
+				<connector uid="71" angle="175.446">
+					<from>population</from>
+					<to>EEE_in_use_per_capita</to>
+				</connector>
+				<stock label_side="center" x="3136.64" y="1629" width="400" height="110" name="EEE\nhoarded"/>
+				<flow isee:segment_with_valve="0" label_side="center" x="2937.5" y="1622.67" width="42" height="42" name="not functional\nto hoarding rate">
+					<pts>
+						<pt x="2780.36" y="1643.67"/>
+						<pt x="3136.64" y="1643.67"/>
+					</pts>
+				</flow>
+				<flow isee:segment_with_valve="0" label_side="center" x="3352.83" y="1904.25" width="42" height="42" name="eventual discard\nafter hoarding rate">
+					<pts>
+						<pt x="3373.83" y="1739"/>
+						<pt x="3373.83" y="2111.5"/>
+					</pts>
+				</flow>
+				<flow label_side="center" x="2906.06" y="1862.75" width="42" height="42" name="eventual repair\nafter hoarding rate">
+					<pts>
+						<pt x="3221.75" y="1739"/>
+						<pt x="3221.75" y="1883.75"/>
+						<pt x="2620.36" y="1883.75"/>
+					</pts>
+				</flow>
+				<aux label_side="top" x="3170.71" y="1930.42" width="19" height="19" name="average hoarding time"/>
+				<aux x="2748.91" y="1508.35" name="fraction to discard\nnon-functional"/>
+				<aux label_side="bottom" x="2856.71" y="1480.85" name="fraction to hoarding\nnon-functional"/>
+				<connector uid="74" angle="14.311">
+					<from>&quot;fraction_to_discard_non-functional&quot;</from>
+					<to>&quot;fraction_to_hoarding_non-functional&quot;</to>
+				</connector>
+				<connector uid="77" angle="344.422">
+					<from>&quot;fraction_to_hoarding_non-functional&quot;</from>
+					<to>not_functional_to_hoarding_rate</to>
+				</connector>
+				<connector uid="79" angle="258.568">
+					<from>EEE_hoarded</from>
+					<to>eventual_discard_after_hoarding_rate</to>
+				</connector>
+				<aux label_side="bottom" x="3014.75" y="1767.83" name="fraction hoarded\neventually repaired"/>
+				<connector uid="80" angle="337.763">
+					<from>average_hoarding_time</from>
+					<to>eventual_discard_after_hoarding_rate</to>
+				</connector>
+				<connector uid="81" angle="215.981">
+					<from>EEE_hoarded</from>
+					<to>eventual_repair_after_hoarding_rate</to>
+				</connector>
+				<connector uid="82" angle="188.908">
+					<from>average_hoarding_time</from>
+					<to>eventual_repair_after_hoarding_rate</to>
+				</connector>
+				<connector uid="83" angle="269.356">
+					<from>fraction_hoarded_eventually_repaired</from>
+					<to>eventual_repair_after_hoarding_rate</to>
+				</connector>
+				<aux label_side="bottom" x="4511.63" y="204.542" name="expected product life time (fraction\nof average technical\nproduct life time)"/>
+				<aux label_side="top" x="4663.63" y="135.542" name="fraction of EEE being\nreplaced before end\nof product life time"/>
+				<aux label_side="bottom" x="4493.63" y="128.435" name="average time of\nEEE in use"/>
+				<aux label_side="bottom" x="4732.5" y="175.292" name="average technical product life time"/>
+				<connector uid="17" angle="189.875">
+					<from>&quot;expected_product_life_time_(fraction_of_average_technical_product_life_time)&quot;</from>
+					<to>average_time_of_early_replacement</to>
+				</connector>
+				<connector uid="16" angle="244.322">
+					<from>average_technical_product_life_time</from>
+					<to>average_time_of_early_replacement</to>
+				</connector>
+				<connector uid="15" angle="84.0487">
+					<from>average_time_of_early_replacement</from>
+					<to>average_time_of_EEE_in_use</to>
+				</connector>
+				<connector uid="3" angle="122.883">
+					<from>fraction_of_EEE_being_replaced_before_end_of_product_life_time</from>
+					<to>average_time_of_EEE_in_use</to>
+				</connector>
+				<connector uid="2" angle="180.484">
+					<from>average_technical_product_life_time</from>
+					<to>average_time_of_EEE_in_use</to>
+				</connector>
+				<group locked="true" color="black" font_color="black" x="4246" y="68.417" width="570" height="270" name="Product Use Time\nDynamics (to be deleted?)"/>
+				<aux x="4518.3" y="2861.67" name="total EEE owned"/>
+				<connector uid="89" angle="176.298">
+					<from>
+						<alias uid="90"/>
+					</from>
+					<to>total_EEE_owned</to>
+				</connector>
+				<aux label_side="right" label_angle="315" x="4662.8" y="2957.64" name="hoarding to actively\nused EEE ratio"/>
+				<connector uid="92" angle="287.354">
+					<from>
+						<alias uid="90"/>
+					</from>
+					<to>hoarding_to_actively_used_EEE_ratio</to>
+				</connector>
+				<aux x="4592.95" y="2693.5" name="EEE hoarded\nper capita"/>
+				<connector uid="93" angle="83.991">
+					<from>
+						<alias uid="90"/>
+					</from>
+					<to>EEE_hoarded_per_capita</to>
+				</connector>
+				<connector uid="94" angle="63.074">
+					<from>
+						<alias uid="95"/>
+					</from>
+					<to>EEE_hoarded_per_capita</to>
+				</connector>
+				<aux x="4404.55" y="2795.92" name="total EEE per capita"/>
+				<connector uid="98" angle="183.013">
+					<from>total_EEE_owned</from>
+					<to>total_EEE_per_capita</to>
+				</connector>
+				<connector uid="99" angle="186.196">
+					<from>
+						<alias uid="95"/>
+					</from>
+					<to>total_EEE_per_capita</to>
+				</connector>
+				<group locked="true" color="black" font_color="black" x="4297.55" y="2641.92" width="568.75" height="410" name="Hoarding Dynamic">
+					<item uid="332"/>
+					<item uid="90"/>
+					<item uid="95"/>
+				</group>
+				<flow label_side="center" x="3621.83" y="2192.04" width="42" height="42" name="collection rate\n(legal discard)">
+					<pts>
+						<pt x="3404.88" y="2213.04"/>
+						<pt x="3880.78" y="2213.04"/>
+					</pts>
+				</flow>
+				<text_box uid="100" x="3360.04" y="247.917" width="278" height="117">Flows legal/illegal discard können nicht aus dem EEE discarded stock kommen, andere Bezeichnung für stock finden, wie z.B.
+- EEE awaiting discard
+
+alle drei Flows benötigen jeweilige discard rate  bzw. passing on rate
+</text_box>
+				<flow label_side="center" x="2562" y="2363.59" width="42" height="42" name="rate passing on\nof EEE">
+					<pts>
+						<pt x="2583" y="2451.5"/>
+						<pt x="2583" y="2317.67"/>
+					</pts>
+				</flow>
+				<connector uid="103" angle="327.24">
+					<from>EEE_awaiting_disposal</from>
+					<to>&quot;collection_rate_(legal_discard)&quot;</to>
+				</connector>
+				<text_box uid="105" x="2963.36" y="816.298" width="391.62" height="97.25">EEE in use per capita müsste einen Maximalwert haben/Sättigung erreichen um realistisch zu sein?
+
+(zeigt die Kurve ggf. z.Zt. EEE in use per capita akkumulativ, also alle EEE in die jemals per capita in use waren?)</text_box>
+				<aux x="4310.63" y="2301" width="64.25" height="64.25" name="Mobile Phones POM"/>
+				<aux x="4439.38" y="2301" width="64.25" height="64.25" name="PV-Panels POM"/>
+				<aux x="4565.88" y="2301" width="64.25" height="64.25" name="flat screen TV POM"/>
+				<aux x="4690.88" y="2301" width="64.25" height="64.25" name="LEDs POM"/>
+				<aux x="4818.38" y="2301" width="64.25" height="64.25" name="Notebooks and Tablets POM"/>
+				<aux x="4944.63" y="2301" width="64.25" height="64.25" name="Washing Machines POM"/>
+				<aux x="5067.13" y="2301" width="64.25" height="64.25" name="Dish Washers POM"/>
+				<stacked_container uid="106" x="4369.13" y="1827" width="678.25" height="446.25">
+					<graph width="678.25" height="446.25" type="time_series" show_grid="true" isee:tick_type="outside" include_units_in_legend="false" plot_numbers="false" isee:label_pie_slices="false" isee:show_pie_borders="true" num_x_grid_lines="9" num_y_grid_lines="9" num_x_labels="9" num_y_labels="5" isee:fill_intensity="0.1" isee:allow_zero_axis="true" left_axis_multi_scale="true" left_axis_auto_scale="true" left_include_units="true" right_axis_multi_scale="true" right_axis_auto_scale="true" right_include_units="true">
+						<plot color="blue" isee:keep_zero_visible="true" pen_width="1" index="0" show_y_axis="true">
+							<entity name="Mobile_Phones_POM"/>
+						</plot>
+						<plot color="red" pen_style="dot_dashed" isee:keep_zero_visible="true" pen_width="1" index="1" show_y_axis="true">
+							<entity name='"PV-Panels_POM"'/>
+						</plot>
+						<plot color="fuchsia" pen_style="dotted" isee:keep_zero_visible="true" pen_width="1" index="2" show_y_axis="true">
+							<entity name="flat_screen_TV_POM"/>
+						</plot>
+						<plot color="#008F44" pen_style="dashed" isee:keep_zero_visible="true" pen_width="1" index="3" show_y_axis="true">
+							<entity name="LEDs_POM"/>
+						</plot>
+						<plot color="#FF7F00" isee:keep_zero_visible="true" pen_width="1" index="4" show_y_axis="true">
+							<entity name="Notebooks_and_Tablets_POM"/>
+						</plot>
+						<plot color="#7F00FF" pen_style="dot_dashed" isee:keep_zero_visible="true" pen_width="1" index="5" show_y_axis="true">
+							<entity name="Washing_Machines_POM"/>
+						</plot>
+						<plot color="#0CA0FF" pen_style="dotted" isee:keep_zero_visible="true" pen_width="1" index="6" show_y_axis="true">
+							<entity name="Dish_Washers_POM"/>
+						</plot>
+					</graph>
+				</stacked_container>
+				<aux label_side="top" x="40.813" y="2012.46" name="time to adjust\nproduction"/>
+				<aux label_side="bottom" x="171.271" y="1818.21" name="maximum\nproduction capacity"/>
+				<group locked="true" x="4283.63" y="1798" width="878.75" height="605.25" name="POM Historical Data">
+					<item uid="106"/>
+				</group>
+				<stock label_side="center" x="4551.13" y="614.499" width="80" height="80" name="Critical Materials\nAvailable"/>
+				<flow x="4473.44" y="651.25" name="Material Extraction Rate">
+					<pts>
+						<pt x="4383.75" y="651.25"/>
+						<pt x="4551.13" y="651.25"/>
+					</pts>
+				</flow>
+				<flow x="4692.76" y="647.682" name="Material Consumption Rate">
+					<pts>
+						<pt x="4631.13" y="647.682"/>
+						<pt x="4766.38" y="647.682"/>
+					</pts>
+				</flow>
+				<group locked="true" color="black" font_color="black" x="4241.38" y="414.054" width="567.75" height="387.75" name="Material Use">
+					<item uid="138"/>
+					<item uid="201"/>
+					<item uid="506"/>
+				</group>
+				<stock label_side="center" x="3880.78" y="2195.08" width="80" height="100" name="EEE collected\nfor recycling"/>
+				<aux font_size="10pt" label_side="bottom" x="3715.07" y="1835.25" name="fraction of EEE\nlegally discarded"/>
+				<connector uid="111" angle="321.808">
+					<from>fraction_of_EEE_legally_discarded</from>
+					<to>&quot;collection_rate_(legal_discard)&quot;</to>
+				</connector>
+				<connector uid="112" angle="39.3331">
+					<from>EEE_awaiting_disposal</from>
+					<to>illegal_discard_rate</to>
+				</connector>
+				<flow label_side="center" x="4063.14" y="2222.5" width="40" height="40" name="Recycling\nrate">
+					<pts>
+						<pt x="3960.78" y="2242.5"/>
+						<pt x="4217.5" y="2242.5"/>
+					</pts>
+				</flow>
+				<connector uid="113" angle="43.3193">
+					<from>EEE_collected_for_recycling</from>
+					<to>Recycling_rate</to>
+				</connector>
+				<aux label_side="top" x="4111.3" y="2341.8" name="recycling time"/>
+				<connector uid="114" angle="53.4636">
+					<from>recycling_time</from>
+					<to>Recycling_rate</to>
+				</connector>
+				<aux label_side="top" x="2752.51" y="2280.67" name="fraction\npassed on"/>
+				<connector uid="117" angle="211.51">
+					<from>fraction_passed_on</from>
+					<to>rate_passing_on_of_EEE</to>
+				</connector>
+				<aux label_side="top" x="4545.88" y="478.179" name="available material for production"/>
+				<connector uid="121" angle="146.919">
+					<from>Critical_Materials_Available</from>
+					<to>available_material_for_production</to>
+				</connector>
+				<aux x="4720.63" y="562.679" name="material per product"/>
+				<connector uid="122" angle="109.186">
+					<from>material_per_product</from>
+					<to>available_material_for_production</to>
+				</connector>
+				<aux x="4321.85" y="475.649" name="time to turn material into products"/>
+				<aux x="4445.1" y="499.649" name="maximum production\nfrom materials"/>
+				<connector uid="125" angle="33.8932">
+					<from>time_to_turn_material_into_products</from>
+					<to>maximum_production_from_materials</to>
+				</connector>
+				<connector uid="126" angle="153.531">
+					<from>available_material_for_production</from>
+					<to>maximum_production_from_materials</to>
+				</connector>
+				<flow x="4591.13" y="736.785" name="Material Recovery Rate">
+					<pts>
+						<pt x="4591.13" y="788.07"/>
+						<pt x="4591.13" y="694.499"/>
+					</pts>
+				</flow>
+				<connector uid="132" angle="265.915">
+					<from>material_per_product</from>
+					<to>Material_Consumption_Rate</to>
+				</connector>
+				<connector uid="135" angle="304.791">
+					<from>material_per_product</from>
+					<to>Material_Recovery_Rate</to>
+				</connector>
+				<connector uid="140" angle="25.6973">
+					<from>
+						<alias uid="138"/>
+					</from>
+					<to>Material_Recovery_Rate</to>
+				</connector>
+				<stock x="4888.96" y="1567.83" width="80" height="80" name="Blue Water Use"/>
+				<stock x="4745.21" y="1346.83" width="80" height="80" name="Cumulative Energy Demand"/>
+				<stock x="4940.08" y="1210.08" width="80" height="80" name="(Mineral) Resource Depletion"/>
+				<stock x="4933.92" y="1080.58" width="80" height="80" name="Human Toxicity Potential"/>
+				<stock x="5075.08" y="1210.08" width="80" height="80" name="Ecotoxicity Potential"/>
+				<stock x="4605.53" y="1117.83" width="80" height="80" name="Global Warming Potential"/>
+				<aux label_side="bottom" x="4451.88" y="1299.08" name="energy consumption\nper product"/>
+				<aux label_side="bottom" x="4343.13" y="1251.58" name="grid emission factor\nGermany"/>
+				<flow x="4494.08" y="1154.08" name="global warming\npotential use phase rate">
+					<pts>
+						<pt x="4370.63" y="1154.08"/>
+						<pt x="4605.53" y="1154.08"/>
+					</pts>
+				</flow>
+				<flow x="4634.55" y="1385.33" name="energy use rate\nuse phase">
+					<pts>
+						<pt x="4511.88" y="1385.33"/>
+						<pt x="4745.21" y="1385.33"/>
+					</pts>
+				</flow>
+				<connector uid="145" angle="358.053">
+					<from>energy_consumption_per_product</from>
+					<to>energy_use_rate_use_phase</to>
+				</connector>
+				<aux x="4531" y="2539.08" name="Total EEE POM historical"/>
+				<connector uid="148" angle="312.428">
+					<from>Mobile_Phones_POM</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<connector uid="149" angle="286.113">
+					<from>&quot;PV-Panels_POM&quot;</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<connector uid="150" angle="251.978">
+					<from>flat_screen_TV_POM</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<connector uid="151" angle="227.008">
+					<from>LEDs_POM</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<connector uid="152" angle="212.806">
+					<from>Notebooks_and_Tablets_POM</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<connector uid="153" angle="204.799">
+					<from>Washing_Machines_POM</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<connector uid="154" angle="199.922">
+					<from>Dish_Washers_POM</from>
+					<to>Total_EEE_POM_historical</to>
+				</connector>
+				<stacked_container uid="159" x="200.438" y="122.513" width="533.833" height="370.57">
+					<graph width="533.833" height="370.57" comparative="true" type="time_series" show_grid="false" isee:tick_type="none" include_units_in_legend="false" plot_numbers="false" isee:label_pie_slices="false" isee:show_pie_borders="true" num_x_grid_lines="0" num_y_grid_lines="0" num_x_labels="5" num_y_labels="3" title="Reference Mode total EEE Sales" isee:fill_intensity="0.1" isee:allow_zero_axis="true" isee:rescale_min_max="true" left_axis_multi_scale="false" left_axis_auto_scale="true" left_include_units="true" right_axis_multi_scale="false" right_axis_auto_scale="true" right_include_units="true">
+						<plot color="blue" isee:keep_zero_visible="false" pen_width="1" index="0" show_y_axis="true">
+							<entity name="purchase_rate"/>
+							<scale min="0" max="35000000"/>
+						</plot>
+					</graph>
+				</stacked_container>
+				<aux label_side="bottom" x="275.585" y="517.667" name="total EEE Sales Reference\n1982-2021"/>
+				<flow x="4792.67" y="1607.83" name="water consumption rate\nuse phase">
+					<pts>
+						<pt x="4684.38" y="1607.83"/>
+						<pt x="4888.96" y="1607.83"/>
+					</pts>
+				</flow>
+				<aux label_side="top" x="4665.63" y="1554.08" name="water consumption\nper product"/>
+				<connector uid="161" angle="0">
+					<from>water_consumption_per_product</from>
+					<to>water_consumption_rate_use_phase</to>
+				</connector>
+				<stock label_side="center" x="2523" y="2217.67" width="80" height="100" name="EEE available\nfor second use"/>
+				<group locked="true" x="4265.63" y="907.58" width="930" height="781.5" name="Environmental Effects">
+					<item uid="204"/>
+					<item uid="335"/>
+				</group>
+				<flow label_side="center" x="2999.67" y="2517.67" width="42" height="42" name="functional to\nhoarding rate">
+					<pts>
+						<pt x="2773" y="2538.67"/>
+						<pt x="3256.33" y="2538.67"/>
+						<pt x="3256.33" y="1739"/>
+					</pts>
+				</flow>
+				<flow label_side="center" x="3620.83" y="2121.5" width="42" height="42" name="illegal\ndiscard rate">
+					<pts>
+						<pt x="3404.88" y="2142.5"/>
+						<pt x="3878.78" y="2142.5"/>
+					</pts>
+				</flow>
+				<aux label_side="top" x="2770.51" y="2343.38" name="decision processing rate\nfunctional"/>
+				<aux label_side="top" x="2730.91" y="1789.67" name="decision processing rate\nnon-functional"/>
+				<aux label_side="bottom" x="2703.61" y="2389.92" name="decision time\nfunctional"/>
+				<connector uid="179" angle="34.8279">
+					<from>decision_time_functional</from>
+					<to>decision_processing_rate_functional</to>
+				</connector>
+				<connector uid="184" angle="181.58">
+					<from>&quot;decision_processing_rate_non-functional&quot;</from>
+					<to>to_repair_rate</to>
+				</connector>
+				<connector uid="185" angle="54.2972">
+					<from>&quot;decision_processing_rate_non-functional&quot;</from>
+					<to>not_functional_to_hoarding_rate</to>
+				</connector>
+				<connector uid="186" angle="322.022">
+					<from>decision_processing_rate_functional</from>
+					<to>functional_to_hoarding_rate</to>
+				</connector>
+				<connector uid="187" angle="19.2264">
+					<from>decision_processing_rate_functional</from>
+					<to>functional_to_discard_rate</to>
+				</connector>
+				<aux label_side="top" x="2951.66" y="2358.92" name="fraction to discard\nfunctional"/>
+				<aux label_side="top" x="2864.09" y="2313.38" name="fraction to hoarding\nfunctional"/>
+				<connector uid="188" angle="124.628">
+					<from>fraction_to_discard_functional</from>
+					<to>fraction_to_hoarding_functional</to>
+				</connector>
+				<connector uid="189" angle="284.761">
+					<from>fraction_to_discard_functional</from>
+					<to>functional_to_discard_rate</to>
+				</connector>
+				<connector uid="190" angle="330.029">
+					<from>fraction_to_hoarding_functional</from>
+					<to>functional_to_hoarding_rate</to>
+				</connector>
+				<connector uid="191" angle="46.273">
+					<from>fraction_passed_on</from>
+					<to>fraction_to_hoarding_functional</to>
+				</connector>
+				<connector uid="192" angle="173.354">
+					<from>decision_processing_rate_functional</from>
+					<to>rate_passing_on_of_EEE</to>
+				</connector>
+				<flow label_side="center" x="2335.19" y="2114.25" width="42" height="42" name="EEE second\nuse rate">
+					<pts>
+						<pt x="2545.5" y="2217.67"/>
+						<pt x="2545.5" y="2135.25"/>
+						<pt x="2154.89" y="2135.25"/>
+					</pts>
+				</flow>
+				<connector uid="193" angle="164.228">
+					<from>EEE_available_for_second_use</from>
+					<to>EEE_second_use_rate</to>
+				</connector>
+				<aux label_side="top" x="2432.07" y="2280.67" name="fraction EEE for second use\nactually used"/>
+				<connector uid="194" angle="117.554">
+					<from>fraction_EEE_for_second_use_actually_used</from>
+					<to>EEE_second_use_rate</to>
+				</connector>
+				<aux label_side="right" x="2206.82" y="2071.17" name="average second\nuse time"/>
+				<connector uid="195" angle="359.571">
+					<from>average_second_use_time</from>
+					<to>EEE_second_use_rate</to>
+				</connector>
+				<aux label_side="top" x="3506.58" y="2009.61" name="illegal discard\nprocessing time"/>
+				<connector uid="196" angle="341.854">
+					<from>illegal_discard_processing_time</from>
+					<to>illegal_discard_rate</to>
+				</connector>
+				<aux x="3704.91" y="2316.75" name="collection\nprocessing time"/>
+				<connector uid="197" angle="120.904">
+					<from>collection_processing_time</from>
+					<to>&quot;collection_rate_(legal_discard)&quot;</to>
+				</connector>
+				<connector uid="200" angle="256.759">
+					<from>
+						<alias uid="201"/>
+					</from>
+					<to>Material_Consumption_Rate</to>
+				</connector>
+				<connector uid="202" angle="129.433">
+					<from>energy_consumption_per_product</from>
+					<to>global_warming_potential_use_phase_rate</to>
+				</connector>
+				<connector uid="203" angle="67.1473">
+					<from>grid_emission_factor_Germany</from>
+					<to>global_warming_potential_use_phase_rate</to>
+				</connector>
+				<text_box uid="204" x="4591.42" y="1033" width="260" height="62.58">folgende Stoffe fließen in die Global Warming Potential-Berechnung in LCA:
+N2O (Stickstoffdioxid), CO2 (Kohlenstoffdioxid) und CH4 (Methan)
+</text_box>
+				<stock label_side="top" x="5071.33" y="947.83" width="80" height="80" name="Acidificaton Potential"/>
+				<stock label_side="top" x="4933.92" y="947.83" width="80" height="80" name="Eutrophication Potential"/>
+				<stock x="5075.08" y="1080.58" width="80" height="80" name="Ozone Depletion Potential"/>
+				<stock x="5075.08" y="1331.58" width="80" height="80" name="Land Use"/>
+				<stock label_side="top" x="4943.83" y="1331.58" width="80" height="80" name="Particulate Matter Formation"/>
+				<stock x="5075.08" y="1456.83" width="80" height="80" name="Land Use Change Impact"/>
+				<stock label_side="center" x="764.666" y="1616.44" width="1040" height="110" name="EEE no longer\nfunctional-1"/>
+				<stock label_side="center" x="2034.13" y="1557.42" width="80" height="100" name="EEE no longer\nfunctional-2"/>
+				<stock label_side="center" x="2380.36" y="1616.44" width="400" height="110" name="EEE no longer\nfunctional-3"/>
+				<flow x="1909.4" y="1616.17" width="20" height="20" name="Delay 2 NLF">
+					<pts>
+						<pt x="1804.67" y="1626.17"/>
+						<pt x="2034.13" y="1626.17"/>
+					</pts>
+				</flow>
+				<flow x="2237.24" y="1621.17" width="20" height="20" name="Delay 3 NLF">
+					<pts>
+						<pt x="2114.13" y="1631.17"/>
+						<pt x="2380.36" y="1631.17"/>
+					</pts>
+				</flow>
+				<connector uid="205" angle="1.53461">
+					<from>&quot;EEE_no_longer_functional-1&quot;</from>
+					<to>Delay_2_NLF</to>
+				</connector>
+				<connector uid="206" angle="318.793">
+					<from>&quot;EEE_no_longer_functional-2&quot;</from>
+					<to>Delay_3_NLF</to>
+				</connector>
+				<aux label_side="left" label_angle="135" x="1866.61" y="1552.83" name="delay stage 2\nno longer functional"/>
+				<aux label_side="top" x="2155.75" y="1523.33" name="delay stage 3\nno longer functional"/>
+				<connector uid="208" angle="310.312">
+					<from>delay_stage_3_no_longer_functional</from>
+					<to>Delay_3_NLF</to>
+				</connector>
+				<connector uid="209" angle="19.9365">
+					<from>
+						<alias uid="210"/>
+					</from>
+					<to>delay_stage_3_no_longer_functional</to>
+				</connector>
+				<connector uid="211" angle="180">
+					<from>
+						<alias uid="210"/>
+					</from>
+					<to>delay_stage_2_no_longer_functional</to>
+				</connector>
+				<stock label_side="center" x="757.333" y="2455.42" width="1040" height="110" name="EEE out of use\nfunctional-1"/>
+				<stock label_side="center" x="2034.75" y="2536.75" width="80" height="100" name="EEE out of use\nfunctional-2"/>
+				<stock label_side="center" x="2373" y="2451.5" width="400" height="110" name="EEE out of use\nfunctional-3"/>
+				<flow x="1906.04" y="2555.42" width="20" height="20" name="Delay 2 OOUF">
+					<pts>
+						<pt x="1797.33" y="2565.42"/>
+						<pt x="2034.75" y="2565.42"/>
+					</pts>
+				</flow>
+				<flow x="2233.88" y="2551.5" width="20" height="20" name="Delay 3 OOUF">
+					<pts>
+						<pt x="2114.75" y="2561.5"/>
+						<pt x="2373" y="2561.5"/>
+					</pts>
+				</flow>
+				<connector uid="217" angle="355.078">
+					<from>&quot;EEE_out_of_use_functional-1&quot;</from>
+					<to>Delay_2_OOUF</to>
+				</connector>
+				<aux x="1838.61" y="2627.75" name="delay stage 2\nout of use functional"/>
+				<aux x="2175.41" y="2637" name="delay stage 3\nout of use functional"/>
+				<connector uid="219" angle="132.066">
+					<from>delay_stage_2_out_of_use_functional</from>
+					<to>Delay_2_OOUF</to>
+				</connector>
+				<connector uid="220" angle="47.7976">
+					<from>delay_stage_3_out_of_use_functional</from>
+					<to>Delay_3_OOUF</to>
+				</connector>
+				<connector uid="225" angle="339.894">
+					<from>
+						<alias uid="226"/>
+					</from>
+					<to>delay_stage_3_out_of_use_functional</to>
+				</connector>
+				<connector uid="227" angle="193.772">
+					<from>
+						<alias uid="226"/>
+					</from>
+					<to>delay_stage_2_out_of_use_functional</to>
+				</connector>
+				<connector uid="229" angle="105.583">
+					<from>&quot;EEE_out_of_use_functional-3&quot;</from>
+					<to>rate_passing_on_of_EEE</to>
+				</connector>
+				<connector uid="230" angle="25.5346">
+					<from>&quot;EEE_out_of_use_functional-3&quot;</from>
+					<to>functional_to_discard_rate</to>
+				</connector>
+				<connector uid="231" angle="329.517">
+					<from>&quot;EEE_out_of_use_functional-3&quot;</from>
+					<to>functional_to_hoarding_rate</to>
+				</connector>
+				<connector uid="236" angle="32.2095">
+					<from>&quot;EEE_no_longer_functional-3&quot;</from>
+					<to>not_functional_to_hoarding_rate</to>
+				</connector>
+				<connector uid="237" angle="258.073">
+					<from>&quot;EEE_no_longer_functional-3&quot;</from>
+					<to>to_repair_rate</to>
+				</connector>
+				<aux x="2378.35" y="1177.25" name="target fraction to repair"/>
+				<stock label_side="bottom" x="2590.63" y="1186.25" width="80" height="100" name="Tendency\nto repair"/>
+				<flow x="2496.94" y="1240" name="tendency to repair\nadjustment rate">
+					<pts>
+						<pt x="2391.25" y="1240"/>
+						<pt x="2590.63" y="1240"/>
+					</pts>
+				</flow>
+				<connector uid="238" angle="147.83">
+					<from>Tendency_to_repair</from>
+					<to>tendency_to_repair_adjustment_rate</to>
+				</connector>
+				<connector uid="239" angle="332.115">
+					<from>target_fraction_to_repair</from>
+					<to>tendency_to_repair_adjustment_rate</to>
+				</connector>
+				<aux label_side="bottom" x="2472.6" y="1309.69" name="behaviour change time\nrepair"/>
+				<connector uid="240" angle="123.237">
+					<from>behaviour_change_time_repair</from>
+					<to>tendency_to_repair_adjustment_rate</to>
+				</connector>
+				<connector uid="243" angle="224.681">
+					<from>Tendency_to_repair</from>
+					<to>to_repair_rate</to>
+				</connector>
+				<connector uid="244" angle="328.454">
+					<from>Tendency_to_repair</from>
+					<to>&quot;fraction_to_hoarding_non-functional&quot;</to>
+				</connector>
+				<connector uid="248" angle="55.2384">
+					<from>
+						<alias uid="256"/>
+					</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="249" angle="75.8127">
+					<from>
+						<alias uid="255"/>
+					</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="250" angle="74.2914">
+					<from>
+						<alias uid="419"/>
+					</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="251" angle="68.9625">
+					<from>
+						<alias uid="420"/>
+					</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="252" angle="26.0954">
+					<from>
+						<alias uid="417"/>
+					</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="254" angle="39.8696">
+					<from>&quot;EEE_out_of_use_functional-2&quot;</from>
+					<to>Delay_3_OOUF</to>
+				</connector>
+				<aux label_side="top" x="3659.72" y="2027.61" name="fraction of EEE illegally discarded"/>
+				<connector uid="257" angle="261.149">
+					<from>fraction_of_EEE_illegally_discarded</from>
+					<to>illegal_discard_rate</to>
+				</connector>
+				<aux x="3598.08" y="1906.5" name="legal disposal\nawareness fraction"/>
+				<aux label_side="top" x="3792.15" y="1767.83" name="collection\naccessibility"/>
+				<aux x="3747.91" y="1906.5" name="illegal disposal\nprosecution\neffectiveness"/>
+				<aux label_side="top" x="3653.25" y="1785.83" name="recycling incentive\neffectiveness"/>
+				<connector uid="259" angle="339.132">
+					<from>recycling_incentive_effectiveness</from>
+					<to>fraction_of_EEE_legally_discarded</to>
+				</connector>
+				<connector uid="260" angle="47.1541">
+					<from>legal_disposal_awareness_fraction</from>
+					<to>fraction_of_EEE_legally_discarded</to>
+				</connector>
+				<connector uid="261" angle="201.844">
+					<from>collection_accessibility</from>
+					<to>fraction_of_EEE_legally_discarded</to>
+				</connector>
+				<aux label_side="top" x="3845.96" y="1849.75" name="base fraction\nlegal discard"/>
+				<connector uid="262" angle="158.985">
+					<from>base_fraction_legal_discard</from>
+					<to>fraction_of_EEE_legally_discarded</to>
+				</connector>
+				<aux label_side="top" x="3727.24" y="2087.08" name="base fraction\nillegal discard"/>
+				<connector uid="263" angle="171.135">
+					<from>base_fraction_illegal_discard</from>
+					<to>fraction_of_EEE_illegally_discarded</to>
+				</connector>
+				<connector uid="264" angle="297.589">
+					<from>illegal_disposal_prosecution_effectiveness</from>
+					<to>fraction_of_EEE_illegally_discarded</to>
+				</connector>
+				<connector uid="265" angle="245.521">
+					<from>legal_disposal_awareness_fraction</from>
+					<to>fraction_of_EEE_illegally_discarded</to>
+				</connector>
+				<stock label_side="center" x="3878.78" y="2072.39" width="80" height="100" name="EEE lost\nfrom cycle"/>
+				<connector uid="266" angle="133.664">
+					<from>illegal_disposal_prosecution_effectiveness</from>
+					<to>fraction_of_EEE_legally_discarded</to>
+				</connector>
+				<aux x="2413.85" y="1108.42" name="policy switch\nright to repair"/>
+				<aux label_side="top" x="2396.35" y="1075.5" name="policy start time\nright to repair"/>
+				<connector uid="269" angle="233.824">
+					<from>policy_start_time_right_to_repair</from>
+					<to>policy_switch_right_to_repair</to>
+				</connector>
+				<aux label_side="top" x="2293.33" y="1098.75" name="target fraction\nrepair under new policy"/>
+				<connector uid="270" angle="242.717">
+					<from>policy_switch_right_to_repair</from>
+					<to>target_fraction_to_repair</to>
+				</connector>
+				<connector uid="271" angle="274.883">
+					<from>target_fraction_repair_under_new_policy</from>
+					<to>target_fraction_to_repair</to>
+				</connector>
+				<aux label_side="top" x="2266.24" y="1319.5" name="historical\nfraction to repair"/>
+				<connector uid="274" angle="15.0108">
+					<from>historical_fraction_to_repair</from>
+					<to>target_fraction_to_repair</to>
+				</connector>
+				<connector uid="275" angle="235.892">
+					<from>Tendency_to_repair</from>
+					<to>&quot;fraction_to_discard_non-functional&quot;</to>
+				</connector>
+				<aux x="649.5" y="1965.71" name="order fulfilment time"/>
+				<connector uid="276" angle="356.717">
+					<from>EEE_on_market</from>
+					<to>purchase_rate</to>
+				</connector>
+				<connector uid="277" angle="190.671">
+					<from>order_fulfilment_time</from>
+					<to>purchase_rate</to>
+				</connector>
+				<stock label_side="center" x="749" y="2053.75" width="80" height="80" name="EEE in use\ncohort 1\n0-12"/>
+				<stock label_side="center" x="925" y="2053.75" width="80" height="80" name="EEE in use\ncohort 2\n13-24"/>
+				<stock label_side="center" x="1093.83" y="2051.5" width="80" height="80" name="EEE in use\ncohort 3\n25-36"/>
+				<stock label_side="center" x="1273.23" y="2053.75" width="80" height="80" name="EEE in use\ncohort 4\n37-48"/>
+				<stock label_side="center" x="1438.88" y="2053.75" width="80" height="80" name="EEE in use\ncohort 5\n49-60"/>
+				<stock label_side="center" x="1596.96" y="2052.42" width="80" height="80" name="EEE in use\ncohort 6\n61-72"/>
+				<stock label_side="center" x="1749.61" y="2049.42" width="80" height="80" name="EEE in use\ncohort 7\n73+"/>
+				<flow x="877" y="2077.5" name="aging rate\n1to2">
+					<pts>
+						<pt x="829" y="2077.5"/>
+						<pt x="925" y="2077.5"/>
+					</pts>
+				</flow>
+				<flow x="1049.42" y="2077.5" name="aging rate\n2to3">
+					<pts>
+						<pt x="1005" y="2077.5"/>
+						<pt x="1093.83" y="2077.5"/>
+					</pts>
+				</flow>
+				<flow x="1223.53" y="2077.5" name="aging rate\n3to4">
+					<pts>
+						<pt x="1173.83" y="2077.5"/>
+						<pt x="1273.23" y="2077.5"/>
+					</pts>
+				</flow>
+				<flow x="1396.06" y="2077.5" name="aging rate\n4to5">
+					<pts>
+						<pt x="1353.23" y="2077.5"/>
+						<pt x="1438.88" y="2077.5"/>
+					</pts>
+				</flow>
+				<flow x="1557.92" y="2077.5" name="aging rate\n5to6">
+					<pts>
+						<pt x="1518.88" y="2077.5"/>
+						<pt x="1596.96" y="2077.5"/>
+					</pts>
+				</flow>
+				<flow x="1713.28" y="2077.5" name="aging rate\n6to7">
+					<pts>
+						<pt x="1676.96" y="2077.5"/>
+						<pt x="1749.61" y="2077.5"/>
+					</pts>
+				</flow>
+				<aux x="4777.23" y="3274.5" name="Weibull Shape\nParameter"/>
+				<aux x="4791.98" y="3553.25" name="Weibull Scale\nParameter"/>
+				<aux x="4478.25" y="3448" name="age midpoint\ncohort 1"/>
+				<aux x="4594.75" y="3442" name="age midpoint\ncohort 2"/>
+				<aux x="4724.78" y="3442" name="age midpoint\ncohort 3"/>
+				<aux x="4852" y="3442" name="age midpoint\ncohort 4"/>
+				<aux x="4988.76" y="3442" name="age midpoint\ncohort 5"/>
+				<aux x="5120.88" y="3442" name="age midpoint\ncohort 6"/>
+				<aux x="5252.2" y="3457" name="age midpoint\ncohort 7"/>
+				<aux x="4387.75" y="3387" name="malfunction rate\ncohort 1"/>
+				<connector uid="279" angle="203.258">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_1</to>
+				</connector>
+				<connector uid="280" angle="146.38">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_1</to>
+				</connector>
+				<connector uid="281" angle="100.008">
+					<from>age_midpoint_cohort_1</from>
+					<to>malfunction_rate_cohort_1</to>
+				</connector>
+				<aux x="4522.75" y="3387" name="malfunction rate\ncohort 2"/>
+				<connector uid="282" angle="158.943">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_2</to>
+				</connector>
+				<connector uid="283" angle="188.073">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_2</to>
+				</connector>
+				<connector uid="284" angle="98.2192">
+					<from>age_midpoint_cohort_2</from>
+					<to>malfunction_rate_cohort_2</to>
+				</connector>
+				<aux x="4658.83" y="3387" name="malfunction rate\ncohort 3"/>
+				<connector uid="285" angle="201.045">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_3</to>
+				</connector>
+				<connector uid="286" angle="164.911">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_3</to>
+				</connector>
+				<connector uid="287" angle="92.557">
+					<from>age_midpoint_cohort_3</from>
+					<to>malfunction_rate_cohort_3</to>
+				</connector>
+				<aux x="4782.5" y="3387" name="malfunction rate\ncohort 4"/>
+				<connector uid="288" angle="286.469">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_4</to>
+				</connector>
+				<connector uid="289" angle="106.408">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_4</to>
+				</connector>
+				<connector uid="290" angle="97.9696">
+					<from>age_midpoint_cohort_4</from>
+					<to>malfunction_rate_cohort_4</to>
+				</connector>
+				<aux x="4917.78" y="3387" name="malfunction rate\ncohort 5"/>
+				<connector uid="291" angle="352.32">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_5</to>
+				</connector>
+				<connector uid="292" angle="3.91825">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_5</to>
+				</connector>
+				<connector uid="293" angle="93.2868">
+					<from>age_midpoint_cohort_5</from>
+					<to>malfunction_rate_cohort_5</to>
+				</connector>
+				<aux x="5050.48" y="3387" name="malfunction rate\ncohort 6"/>
+				<connector uid="294" angle="20.9673">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_6</to>
+				</connector>
+				<connector uid="295" angle="357.807">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_6</to>
+				</connector>
+				<connector uid="296" angle="88.1061">
+					<from>age_midpoint_cohort_6</from>
+					<to>malfunction_rate_cohort_6</to>
+				</connector>
+				<aux x="5191.38" y="3387" name="malfunction rate\ncohort 7"/>
+				<connector uid="297" angle="32.5577">
+					<from>Weibull_Shape_Parameter</from>
+					<to>malfunction_rate_cohort_7</to>
+				</connector>
+				<connector uid="298" angle="340.802">
+					<from>Weibull_Scale_Parameter</from>
+					<to>malfunction_rate_cohort_7</to>
+				</connector>
+				<connector uid="299" angle="100.157">
+					<from>age_midpoint_cohort_7</from>
+					<to>malfunction_rate_cohort_7</to>
+				</connector>
+				<connector uid="300" angle="59.0362">
+					<from>&quot;EEE_in_use_cohort_1_0-12&quot;</from>
+					<to>aging_rate_1to2</to>
+				</connector>
+				<connector uid="301" angle="83.4802">
+					<from>&quot;EEE_in_use_cohort_2_13-24&quot;</from>
+					<to>aging_rate_2to3</to>
+				</connector>
+				<connector uid="302" angle="84.1987">
+					<from>&quot;EEE_in_use_cohort_3_25-36&quot;</from>
+					<to>aging_rate_3to4</to>
+				</connector>
+				<connector uid="303" angle="88.9917">
+					<from>&quot;EEE_in_use_cohort_4_37-48&quot;</from>
+					<to>aging_rate_4to5</to>
+				</connector>
+				<connector uid="304" angle="78.5346">
+					<from>&quot;EEE_in_use_cohort_5_49-60&quot;</from>
+					<to>aging_rate_5to6</to>
+				</connector>
+				<connector uid="305" angle="83.9007">
+					<from>&quot;EEE_in_use_cohort_6_61-72&quot;</from>
+					<to>aging_rate_6to7</to>
+				</connector>
+				<flow isee:segment_with_valve="0" x="1785.04" y="1887.93" name="malfunction out\nof cohort 7">
+					<pts>
+						<pt x="1785.04" y="2049.42"/>
+						<pt x="1785.04" y="1726.44"/>
+					</pts>
+				</flow>
+				<connector uid="313" angle="110.668">
+					<from>&quot;EEE_in_use_cohort_7_73+&quot;</from>
+					<to>malfunction_out_of_cohort_7</to>
+				</connector>
+				<flow x="789" y="1890.1" name="malfunction out\nof aging c1">
+					<pts>
+						<pt x="789" y="2053.75"/>
+						<pt x="789" y="1726.44"/>
+					</pts>
+				</flow>
+				<flow x="965" y="1890.1" name="malfunction out\nof aging c2">
+					<pts>
+						<pt x="965" y="2053.75"/>
+						<pt x="965" y="1726.44"/>
+					</pts>
+				</flow>
+				<flow x="1133.83" y="1888.97" name="malfunction out\nof aging c3">
+					<pts>
+						<pt x="1133.83" y="2051.5"/>
+						<pt x="1133.83" y="1726.44"/>
+					</pts>
+				</flow>
+				<flow x="1313.23" y="1890.1" name="malfunction out\nof aging c4">
+					<pts>
+						<pt x="1313.23" y="2053.75"/>
+						<pt x="1313.23" y="1726.44"/>
+					</pts>
+				</flow>
+				<flow x="1474.73" y="1890.1" name="malfunction out\nof aging c5">
+					<pts>
+						<pt x="1474.73" y="2053.75"/>
+						<pt x="1474.73" y="1726.44"/>
+					</pts>
+				</flow>
+				<flow x="1636.96" y="1889.43" name="malfunction out\nof aging c6">
+					<pts>
+						<pt x="1636.96" y="2052.42"/>
+						<pt x="1636.96" y="1726.44"/>
+					</pts>
+				</flow>
+				<aux x="3721.33" y="3361.25" name="total EEE in active use"/>
+				<connector uid="321" angle="290.338">
+					<from>
+						<alias uid="314"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="322" angle="292.408">
+					<from>
+						<alias uid="315"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="323" angle="280.233">
+					<from>
+						<alias uid="316"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="324" angle="286.699">
+					<from>
+						<alias uid="317"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="325" angle="262.993">
+					<from>
+						<alias uid="318"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="326" angle="252.577">
+					<from>
+						<alias uid="319"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="327" angle="238.249">
+					<from>
+						<alias uid="320"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="330" angle="273.945">
+					<from>
+						<alias uid="331"/>
+					</from>
+					<to>EEE_in_use_per_capita</to>
+				</connector>
+				<connector uid="333" angle="167.551">
+					<from>
+						<alias uid="332"/>
+					</from>
+					<to>total_EEE_owned</to>
+				</connector>
+				<connector uid="334" angle="336.501">
+					<from>
+						<alias uid="332"/>
+					</from>
+					<to>hoarding_to_actively_used_EEE_ratio</to>
+				</connector>
+				<connector uid="336" angle="263.66">
+					<from>
+						<alias uid="335"/>
+					</from>
+					<to>global_warming_potential_use_phase_rate</to>
+				</connector>
+				<connector uid="337" angle="295.291">
+					<from>
+						<alias uid="335"/>
+					</from>
+					<to>energy_use_rate_use_phase</to>
+				</connector>
+				<connector uid="338" angle="310.236">
+					<from>
+						<alias uid="335"/>
+					</from>
+					<to>water_consumption_rate_use_phase</to>
+				</connector>
+				<connector uid="339" angle="121.759">
+					<from>&quot;EEE_in_use_cohort_1_0-12&quot;</from>
+					<to>malfunction_out_of_aging_c1</to>
+				</connector>
+				<connector uid="340" angle="113.839">
+					<from>&quot;EEE_in_use_cohort_2_13-24&quot;</from>
+					<to>malfunction_out_of_aging_c2</to>
+				</connector>
+				<connector uid="341" angle="126.925">
+					<from>&quot;EEE_in_use_cohort_3_25-36&quot;</from>
+					<to>malfunction_out_of_aging_c3</to>
+				</connector>
+				<connector uid="342" angle="113.993">
+					<from>&quot;EEE_in_use_cohort_4_37-48&quot;</from>
+					<to>malfunction_out_of_aging_c4</to>
+				</connector>
+				<connector uid="343" angle="127.448">
+					<from>&quot;EEE_in_use_cohort_5_49-60&quot;</from>
+					<to>malfunction_out_of_aging_c5</to>
+				</connector>
+				<connector uid="344" angle="118.583">
+					<from>&quot;EEE_in_use_cohort_6_61-72&quot;</from>
+					<to>malfunction_out_of_aging_c6</to>
+				</connector>
+				<group locked="true" x="4290.23" y="3184.58" width="1038" height="467" name="Product Age Cohorts to\nmalfunction Distribution">
+					<item uid="518"/>
+				</group>
+				<flow x="789" y="2294.59" name="preferential obsolescence\nout of c1">
+					<pts>
+						<pt x="789" y="2133.75"/>
+						<pt x="789" y="2455.42"/>
+					</pts>
+				</flow>
+				<flow x="965" y="2294.59" name="preferential obsolescence\nout of c2">
+					<pts>
+						<pt x="965" y="2133.75"/>
+						<pt x="965" y="2455.42"/>
+					</pts>
+				</flow>
+				<flow label_side="bottom" x="1133.83" y="2293.46" name="preferential obsolescence\nout of c3">
+					<pts>
+						<pt x="1133.83" y="2131.5"/>
+						<pt x="1133.83" y="2455.42"/>
+					</pts>
+				</flow>
+				<flow x="1313.23" y="2294.59" name="preferential obsolescence\nout of c4">
+					<pts>
+						<pt x="1313.23" y="2133.75"/>
+						<pt x="1313.23" y="2455.42"/>
+					</pts>
+				</flow>
+				<flow x="1478.88" y="2294.59" name="preferential obsolescence\nout of c5">
+					<pts>
+						<pt x="1478.88" y="2133.75"/>
+						<pt x="1478.88" y="2455.42"/>
+					</pts>
+				</flow>
+				<flow x="1631.04" y="2293.92" name="preferential obsolescence\nout of c6">
+					<pts>
+						<pt x="1631.04" y="2132.42"/>
+						<pt x="1631.04" y="2455.42"/>
+					</pts>
+				</flow>
+				<flow label_side="bottom" x="1772.1" y="2292.42" name="preferential obsolescence\nout of c7">
+					<pts>
+						<pt x="1772.1" y="2129.42"/>
+						<pt x="1772.1" y="2455.42"/>
+					</pts>
+				</flow>
+				<connector uid="359" angle="244.443">
+					<from>&quot;EEE_in_use_cohort_1_0-12&quot;</from>
+					<to>preferential_obsolescence_out_of_c1</to>
+				</connector>
+				<connector uid="360" angle="251.45">
+					<from>&quot;EEE_in_use_cohort_2_13-24&quot;</from>
+					<to>preferential_obsolescence_out_of_c2</to>
+				</connector>
+				<connector uid="361" angle="241.463">
+					<from>&quot;EEE_in_use_cohort_3_25-36&quot;</from>
+					<to>preferential_obsolescence_out_of_c3</to>
+				</connector>
+				<connector uid="362" angle="240.245">
+					<from>&quot;EEE_in_use_cohort_4_37-48&quot;</from>
+					<to>preferential_obsolescence_out_of_c4</to>
+				</connector>
+				<connector uid="363" angle="235.647">
+					<from>&quot;EEE_in_use_cohort_5_49-60&quot;</from>
+					<to>preferential_obsolescence_out_of_c5</to>
+				</connector>
+				<connector uid="364" angle="227.982">
+					<from>&quot;EEE_in_use_cohort_6_61-72&quot;</from>
+					<to>preferential_obsolescence_out_of_c6</to>
+				</connector>
+				<connector uid="365" angle="231.883">
+					<from>&quot;EEE_in_use_cohort_7_73+&quot;</from>
+					<to>preferential_obsolescence_out_of_c7</to>
+				</connector>
+				<connector uid="366" angle="188.092">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c1</to>
+				</connector>
+				<connector uid="367" angle="158.478">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c2</to>
+				</connector>
+				<connector uid="368" angle="128.79">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c3</to>
+				</connector>
+				<connector uid="369" angle="44.4982">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c4</to>
+				</connector>
+				<connector uid="370" angle="20.267">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c5</to>
+				</connector>
+				<connector uid="371" angle="13.2949">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c6</to>
+				</connector>
+				<connector uid="372" angle="339.921">
+					<from>
+						<alias uid="129"/>
+					</from>
+					<to>preferential_obsolescence_out_of_c7</to>
+				</connector>
+				<aux x="703.834" y="2208" name="obsolescence\nweight c1"/>
+				<connector uid="388" angle="283.87">
+					<from>obsolescence_weight_c1</from>
+					<to>preferential_obsolescence_out_of_c1</to>
+				</connector>
+				<aux x="887.167" y="2172.5" name="obsolescence\nweight c2"/>
+				<connector uid="389" angle="283.624">
+					<from>obsolescence_weight_c2</from>
+					<to>preferential_obsolescence_out_of_c2</to>
+				</connector>
+				<aux x="1045.5" y="2173.5" name="obsolescence\nweight c3"/>
+				<connector uid="390" angle="294.444">
+					<from>obsolescence_weight_c3</from>
+					<to>preferential_obsolescence_out_of_c3</to>
+				</connector>
+				<aux x="1213.5" y="2173.5" name="obsolescence\nweight c4"/>
+				<connector uid="391" angle="294.905">
+					<from>obsolescence_weight_c4</from>
+					<to>preferential_obsolescence_out_of_c4</to>
+				</connector>
+				<aux x="1387.5" y="2173.5" name="obsolescence\nweight c5"/>
+				<connector uid="392" angle="293.199">
+					<from>obsolescence_weight_c5</from>
+					<to>preferential_obsolescence_out_of_c5</to>
+				</connector>
+				<aux x="1527.88" y="2187.5" name="obsolescence\nweight c6"/>
+				<connector uid="393" angle="292.326">
+					<from>obsolescence_weight_c6</from>
+					<to>preferential_obsolescence_out_of_c6</to>
+				</connector>
+				<aux x="1690.29" y="2195" name="obsolescence\nweight c7"/>
+				<connector uid="394" angle="282.989">
+					<from>obsolescence_weight_c7</from>
+					<to>preferential_obsolescence_out_of_c7</to>
+				</connector>
+				<aux x="1008.67" y="2664.75" name="total preferential\nobsolescence rate"/>
+				<flow label_side="center" x="505.146" y="2101.5" width="42" height="42" name="replacement\npurchase rate">
+					<pts>
+						<pt x="303.292" y="2122.5"/>
+						<pt x="749" y="2122.5"/>
+					</pts>
+				</flow>
+				<connector uid="398" angle="272.936">
+					<from>preferential_obsolescence_out_of_c1</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="399" angle="242.784">
+					<from>preferential_obsolescence_out_of_c2</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="400" angle="240.791">
+					<from>preferential_obsolescence_out_of_c3</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="401" angle="251.115">
+					<from>preferential_obsolescence_out_of_c4</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="402" angle="248.929">
+					<from>preferential_obsolescence_out_of_c5</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="403" angle="242.759">
+					<from>preferential_obsolescence_out_of_c6</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="404" angle="237.865">
+					<from>preferential_obsolescence_out_of_c7</from>
+					<to>total_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="406" angle="180">
+					<from>
+						<alias uid="354"/>
+					</from>
+					<to>malfunction_out_of_aging_c1</to>
+				</connector>
+				<connector uid="407" angle="166.925">
+					<from>
+						<alias uid="351"/>
+					</from>
+					<to>malfunction_out_of_aging_c2</to>
+				</connector>
+				<connector uid="408" angle="193.643">
+					<from>
+						<alias uid="352"/>
+					</from>
+					<to>malfunction_out_of_aging_c3</to>
+				</connector>
+				<connector uid="409" angle="160.199">
+					<from>
+						<alias uid="355"/>
+					</from>
+					<to>malfunction_out_of_aging_c4</to>
+				</connector>
+				<connector uid="410" angle="173.227">
+					<from>
+						<alias uid="356"/>
+					</from>
+					<to>malfunction_out_of_aging_c5</to>
+				</connector>
+				<connector uid="411" angle="199.757">
+					<from>
+						<alias uid="357"/>
+					</from>
+					<to>malfunction_out_of_aging_c6</to>
+				</connector>
+				<connector uid="412" angle="197.53">
+					<from>
+						<alias uid="358"/>
+					</from>
+					<to>malfunction_out_of_cohort_7</to>
+				</connector>
+				<connector uid="253" angle="71.1784">
+					<from>
+						<alias uid="418"/>
+					</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<flow isee:segment_with_valve="0" label_side="center" x="2907.31" y="1703.19" width="42" height="42" name="non-functional to\ndiscard rate">
+					<pts>
+						<pt x="2780.36" y="1724.19"/>
+						<pt x="3064.25" y="1724.19"/>
+						<pt x="3064.25" y="2111.5"/>
+					</pts>
+				</flow>
+				<connector uid="235" angle="325.732">
+					<from>&quot;EEE_no_longer_functional-3&quot;</from>
+					<to>&quot;non-functional_to_discard_rate&quot;</to>
+				</connector>
+				<connector uid="183" angle="18.3517">
+					<from>&quot;decision_processing_rate_non-functional&quot;</from>
+					<to>&quot;non-functional_to_discard_rate&quot;</to>
+				</connector>
+				<connector uid="75" angle="280.177">
+					<from>&quot;fraction_to_discard_non-functional&quot;</from>
+					<to>&quot;non-functional_to_discard_rate&quot;</to>
+				</connector>
+				<stock label_side="center" x="2074.89" y="2043.75" width="80" height="100" name="EEE in\nsecond use"/>
+				<flow isee:segment_with_valve="0" label_side="center" x="2082.89" y="1856.75" width="42" height="42" name="second use\nfailure rate">
+					<pts>
+						<pt x="2103.89" y="2043.75"/>
+						<pt x="2103.89" y="1723.75"/>
+						<pt x="1804.67" y="1723.75"/>
+					</pts>
+				</flow>
+				<flow isee:segment_with_valve="0" label_side="center" x="2082.89" y="2306.63" width="42" height="42" name="second use\nend of use rate">
+					<pts>
+						<pt x="2103.89" y="2143.75"/>
+						<pt x="2103.89" y="2499.5"/>
+						<pt x="2373" y="2499.5"/>
+					</pts>
+				</flow>
+				<connector uid="421" angle="137.293">
+					<from>EEE_in_second_use</from>
+					<to>second_use_failure_rate</to>
+				</connector>
+				<connector uid="422" angle="224.136">
+					<from>EEE_in_second_use</from>
+					<to>second_use_end_of_use_rate</to>
+				</connector>
+				<aux x="1970.92" y="2093.75" name="second use\nfailure fraction"/>
+				<connector uid="423" angle="105.19">
+					<from>second_use_failure_fraction</from>
+					<to>second_use_failure_rate</to>
+				</connector>
+				<connector uid="424" angle="223.207">
+					<from>average_second_use_time</from>
+					<to>second_use_end_of_use_rate</to>
+				</connector>
+				<connector uid="425" angle="265.847">
+					<from>second_use_failure_fraction</from>
+					<to>second_use_end_of_use_rate</to>
+				</connector>
+				<connector uid="426" angle="0">
+					<from>
+						<alias uid="427"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<stock label_side="center" x="2161.29" y="1802.61" width="80" height="100" name="EEE repaired\nreturning to\nfirst user\n(continued first\nuse phase)"/>
+				<flow label_side="center" x="2545.67" y="2068.64" width="42" height="42" name="EEE repaired for\nsecond use rate">
+					<pts>
+						<pt x="2566.67" y="1961.61"/>
+						<pt x="2566.67" y="2217.67"/>
+					</pts>
+				</flow>
+				<connector uid="429" angle="298.113">
+					<from>total_repair_completion_rate</from>
+					<to>EEE_repaired_for_second_use_rate</to>
+				</connector>
+				<aux x="2319.32" y="1964.86" name="fraction staying with first user"/>
+				<connector uid="430" angle="68.2384">
+					<from>fraction_staying_with_first_user</from>
+					<to>repair_completion_rate</to>
+				</connector>
+				<connector uid="431" angle="289.785">
+					<from>fraction_staying_with_first_user</from>
+					<to>EEE_repaired_for_second_use_rate</to>
+				</connector>
+				<connector uid="432" angle="283.437">
+					<from>fraction_of_successful_repair</from>
+					<to>EEE_repaired_for_second_use_rate</to>
+				</connector>
+				<flow isee:segment_with_valve="0" label_side="center" x="2172.5" y="1716.05" width="42" height="42" name="repaired first use\nmalfunction rate">
+					<pts>
+						<pt x="2193.5" y="1802.61"/>
+						<pt x="2193.5" y="1683.5"/>
+						<pt x="1804.67" y="1683.5"/>
+					</pts>
+				</flow>
+				<connector uid="433" angle="116.18">
+					<from>&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;</from>
+					<to>repaired_first_use_malfunction_rate</to>
+				</connector>
+				<aux x="2127.5" y="1750" name="repaired failure\nparameter"/>
+				<connector uid="434" angle="11.0969">
+					<from>repaired_failure_parameter</from>
+					<to>repaired_first_use_malfunction_rate</to>
+				</connector>
+				<aux x="433.75" y="2285.5" name="fraction replacing\nwhile also hoarding"/>
+				<connector uid="435" angle="60.4534">
+					<from>fraction_replacing_while_also_hoarding</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<flow label_side="center" x="1979.92" y="2436.67" width="42" height="42" name="repaired first use\npreferential obsolescence rate">
+					<pts>
+						<pt x="2192.5" y="1902.61"/>
+						<pt x="2192.5" y="2457.67"/>
+						<pt x="1797.33" y="2457.67"/>
+					</pts>
+				</flow>
+				<aux label_side="bottom" x="3196.21" y="1153.75" name="target fraction\ntendency to hoard"/>
+				<stock label_side="bottom" x="3417.5" y="1174.5" width="80" height="100" name="Tendency to Hoard"/>
+				<flow x="3317.25" y="1231.25" name="Tendency to hoard\nadjustment rate">
+					<pts>
+						<pt x="3205" y="1231.25"/>
+						<pt x="3417.5" y="1231.25"/>
+					</pts>
+				</flow>
+				<aux label_side="bottom" x="3240.5" y="1293.44" name="behaviour change time\nhoarding"/>
+				<connector uid="436" angle="74.4553">
+					<from>behaviour_change_time_hoarding</from>
+					<to>Tendency_to_hoard_adjustment_rate</to>
+				</connector>
+				<connector uid="438" angle="305.745">
+					<from>delay_stage_2_no_longer_functional</from>
+					<to>Delay_2_NLF</to>
+				</connector>
+				<aux label_side="top" x="3101.46" y="1156.25" name="historical\ntendency to hoard"/>
+				<connector uid="440" angle="327.369">
+					<from>target_fraction_tendency_to_hoard</from>
+					<to>Tendency_to_hoard_adjustment_rate</to>
+				</connector>
+				<connector uid="441" angle="328.76">
+					<from>historical_tendency_to_hoard</from>
+					<to>target_fraction_tendency_to_hoard</to>
+				</connector>
+				<connector uid="442" angle="145.793">
+					<from>Tendency_to_Hoard</from>
+					<to>Tendency_to_hoard_adjustment_rate</to>
+				</connector>
+				<aux x="3281.25" y="1072.92" name="policy switch\nhoarding"/>
+				<connector uid="443" angle="258.573">
+					<from>policy_switch_hoarding</from>
+					<to>target_fraction_tendency_to_hoard</to>
+				</connector>
+				<aux label_side="top" x="3141" y="1072.92" name="target fraction\nhoarding under new policy"/>
+				<connector uid="444" angle="270">
+					<from>target_fraction_hoarding_under_new_policy</from>
+					<to>target_fraction_tendency_to_hoard</to>
+				</connector>
+				<aux label_side="top" x="3248" y="1026" name="policy start time\nhoarding"/>
+				<connector uid="445" angle="273.18">
+					<from>policy_start_time_hoarding</from>
+					<to>policy_switch_hoarding</to>
+				</connector>
+				<connector uid="446" angle="280.331">
+					<from>Tendency_to_Hoard</from>
+					<to>eventual_discard_after_hoarding_rate</to>
+				</connector>
+				<aux x="3217.96" y="1536.08" name="baseline fraction\nhoarded eventually repaired"/>
+				<connector uid="448" angle="217.357">
+					<from>baseline_fraction_hoarded_eventually_repaired</from>
+					<to>fraction_hoarded_eventually_repaired</to>
+				</connector>
+				<connector uid="449" angle="338.652">
+					<from>Tendency_to_repair</from>
+					<to>fraction_hoarded_eventually_repaired</to>
+				</connector>
+				<aux x="877" y="2007.5" name="cohort width"/>
+				<connector uid="454" angle="292.153">
+					<from>cohort_width</from>
+					<to>aging_rate_1to2</to>
+				</connector>
+				<connector uid="459" angle="304.695">
+					<from>
+						<alias uid="455"/>
+					</from>
+					<to>aging_rate_2to3</to>
+				</connector>
+				<connector uid="460" angle="297.474">
+					<from>
+						<alias uid="456"/>
+					</from>
+					<to>aging_rate_3to4</to>
+				</connector>
+				<connector uid="461" angle="262.384">
+					<from>
+						<alias uid="457"/>
+					</from>
+					<to>aging_rate_4to5</to>
+				</connector>
+				<connector uid="462" angle="286.504">
+					<from>
+						<alias uid="458"/>
+					</from>
+					<to>aging_rate_5to6</to>
+				</connector>
+				<connector uid="463" angle="274.97">
+					<from>
+						<alias uid="464"/>
+					</from>
+					<to>aging_rate_6to7</to>
+				</connector>
+				<connector uid="465" angle="78.7753">
+					<from>average_second_use_time</from>
+					<to>second_use_failure_rate</to>
+				</connector>
+				<flow x="2093.63" y="2711.5" width="42" height="42" name="EEE ready for second use but\nnot used rate">
+					<pts>
+						<pt x="2543" y="2317.67"/>
+						<pt x="2543" y="2732.5"/>
+						<pt x="1686.25" y="2732.5"/>
+						<pt x="1686.25" y="2565.42"/>
+					</pts>
+				</flow>
+				<connector uid="466" angle="286.703">
+					<from>fraction_EEE_for_second_use_actually_used</from>
+					<to>EEE_ready_for_second_use_but_not_used_rate</to>
+				</connector>
+				<connector uid="467" angle="270">
+					<from>EEE_available_for_second_use</from>
+					<to>EEE_ready_for_second_use_but_not_used_rate</to>
+				</connector>
+				<aux x="2190" y="2793.75" name="average dwell time\nsecond use not used"/>
+				<connector uid="468" angle="200.323">
+					<from>average_dwell_time_second_use_not_used</from>
+					<to>EEE_ready_for_second_use_but_not_used_rate</to>
+				</connector>
+				<flow label_side="center" x="2768.19" y="2114.25" width="42" height="42" name="second use\nnot sold">
+					<pts>
+						<pt x="2585.5" y="2217.67"/>
+						<pt x="2585.5" y="2135.25"/>
+						<pt x="3004.88" y="2135.25"/>
+					</pts>
+				</flow>
+				<connector uid="469" angle="14.2194">
+					<from>EEE_available_for_second_use</from>
+					<to>second_use_not_sold</to>
+				</connector>
+				<aux x="2858" y="2180" name="average time until\nsecond use dead stock\nclearance"/>
+				<connector uid="470" angle="108.435">
+					<from>average_time_until_second_use_dead_stock_clearance</from>
+					<to>second_use_not_sold</to>
+				</connector>
+				<connector uid="471" angle="55.7565">
+					<from>fraction_EEE_for_second_use_actually_used</from>
+					<to>second_use_not_sold</to>
+				</connector>
+				<flow isee:segment_with_valve="0" x="229.833" y="2390.25" width="42" height="42" name="EEE turning to\ndead stock rate">
+					<pts>
+						<pt x="250.833" y="2136.25"/>
+						<pt x="250.833" y="2686.25"/>
+					</pts>
+				</flow>
+				<aux x="145.771" y="2400.17" name="fraction EEE\nnot sold"/>
+				<connector uid="483" angle="33.3809">
+					<from>fraction_EEE_not_sold</from>
+					<to>EEE_turning_to_dead_stock_rate</to>
+				</connector>
+				<aux label_side="bottom" x="346.271" y="2616.67" name="average time until\ndead stock clearance"/>
+				<connector uid="484" angle="83.936">
+					<from>average_time_until_dead_stock_clearance</from>
+					<to>EEE_turning_to_dead_stock_rate</to>
+				</connector>
+				<text_box uid="485" x="466.75" y="2753.75" width="260" height="58">Flow needs to connect to both EEE awaiting discard and a possible new stock for EEE exported?</text_box>
+				<aux x="784.626" y="1483.5" name="indicated desired EEE\non market"/>
+				<aux label_side="top" x="822.105" y="1450.92" name="demand perception time"/>
+				<connector uid="486" angle="245.66">
+					<from>demand_perception_time</from>
+					<to>indicated_desired_EEE_on_market</to>
+				</connector>
+				<connector uid="487" angle="87.1554">
+					<from>purchase_rate</from>
+					<to>indicated_desired_EEE_on_market</to>
+				</connector>
+				<stock label_side="center" x="695.626" y="1301.25" width="80" height="100" name="desired\nEEE on market\n(demand)"/>
+				<flow x="630.594" y="1351.25" name="Change in desired\nEEE on market">
+					<pts>
+						<pt x="553.563" y="1351.25"/>
+						<pt x="695.626" y="1351.25"/>
+					</pts>
+				</flow>
+				<connector uid="488" angle="146.128">
+					<from>&quot;desired_EEE_on_market_(demand)&quot;</from>
+					<to>Change_in_desired_EEE_on_market</to>
+				</connector>
+				<connector uid="489" angle="175.601">
+					<from>indicated_desired_EEE_on_market</from>
+					<to>Change_in_desired_EEE_on_market</to>
+				</connector>
+				<aux label_side="top" x="597.376" y="1292.25" name="desire adjustment time"/>
+				<connector uid="490" angle="335.088">
+					<from>desire_adjustment_time</from>
+					<to>Change_in_desired_EEE_on_market</to>
+				</connector>
+				<aux x="115.771" y="1926.02" name="indicated\nproduction rate"/>
+				<connector uid="494" angle="101.702">
+					<from>time_to_adjust_production</from>
+					<to>indicated_production_rate</to>
+				</connector>
+				<connector uid="496" angle="67.9763">
+					<from>replacement_purchase_rate</from>
+					<to>indicated_desired_EEE_on_market</to>
+				</connector>
+				<group locked="true" x="516.855" y="1242.25" width="380" height="327.75" name="demand"/>
+				<group locked="true" x="2206.88" y="1024.42" width="520" height="344" name="Repair"/>
+				<group locked="true" x="3023.75" y="968.5" width="518.75" height="391.5" name="Hoarding"/>
+				<aux x="4383.83" y="562.679" name="material availability\nratio"/>
+				<connector uid="499" angle="182.138">
+					<from>maximum_production_from_materials</from>
+					<to>material_availability_ratio</to>
+				</connector>
+				<connector uid="504" angle="73.7398">
+					<from>
+						<alias uid="505"/>
+					</from>
+					<to>production_rate</to>
+				</connector>
+				<connector uid="507" angle="77.6645">
+					<from>
+						<alias uid="506"/>
+					</from>
+					<to>material_availability_ratio</to>
+				</connector>
+				<connector uid="508" angle="154.415">
+					<from>replacement_purchase_rate</from>
+					<to>indicated_production_rate</to>
+				</connector>
+				<connector uid="510" angle="256.432">
+					<from>indicated_production_rate</from>
+					<to>production_rate</to>
+				</connector>
+				<connector uid="511" angle="195.879">
+					<from>population</from>
+					<to>maximum_production_capacity</to>
+				</connector>
+				<connector uid="512" angle="202.217">
+					<from>EEE_in_use_per_capita</from>
+					<to>maximum_production_capacity</to>
+				</connector>
+				<connector uid="514" angle="270">
+					<from>
+						<alias uid="513"/>
+					</from>
+					<to>maximum_production_capacity</to>
+				</connector>
+				<connector uid="515" angle="352.148">
+					<from>EEE_on_market</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="516" angle="272.196">
+					<from>order_fulfilment_time</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="517" angle="312.496">
+					<from>purchase_rate</from>
+					<to>replacement_purchase_rate</to>
+				</connector>
+				<connector uid="519" angle="186.582">
+					<from>
+						<alias uid="518"/>
+					</from>
+					<to>Weibull_Scale_Parameter</to>
+				</connector>
+				<connector uid="521" angle="290.072">
+					<from>EEE_on_market</from>
+					<to>EEE_turning_to_dead_stock_rate</to>
+				</connector>
+				<stock label_side="center" x="210.833" y="2686.25" width="80" height="100" name="EEE dead stock"/>
+				<connector uid="523" angle="175.137">
+					<from>
+						<alias uid="524"/>
+					</from>
+					<to>total_EEE_in_active_use</to>
+				</connector>
+				<connector uid="525" angle="287.349">
+					<from>&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;</from>
+					<to>repaired_first_use_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="526" angle="351.595">
+					<from>obsolescence_weight_c7</from>
+					<to>repaired_first_use_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="527" angle="343.869">
+					<from>total_preferential_obsolescence_rate</from>
+					<to>repaired_first_use_preferential_obsolescence_rate</to>
+				</connector>
+				<connector uid="528" angle="4.93879">
+					<from>fraction_hoarded_eventually_repaired</from>
+					<to>eventual_discard_after_hoarding_rate</to>
+				</connector>
+				<connector uid="529" angle="210.758">
+					<from>Tendency_to_Hoard</from>
+					<to>eventual_repair_after_hoarding_rate</to>
+				</connector>
+				<flow x="1775.25" y="2907.75" width="42" height="42" name="dead stock to\ndisposal rate">
+					<pts>
+						<pt x="252.5" y="2786.25"/>
+						<pt x="252.5" y="2928.75"/>
+						<pt x="3340" y="2928.75"/>
+						<pt x="3340" y="2223.5"/>
+					</pts>
+				</flow>
+				<connector uid="530" angle="352.9">
+					<from>EEE_dead_stock</from>
+					<to>dead_stock_to_disposal_rate</to>
+				</connector>
+				<connector uid="531" angle="347.853">
+					<from>average_time_until_dead_stock_clearance</from>
+					<to>dead_stock_to_disposal_rate</to>
+				</connector>
+				<aux x="2319.32" y="2312.5" name="fraction not sold to functional chain"/>
+				<connector uid="532" angle="65.2144">
+					<from>fraction_not_sold_to_functional_chain</from>
+					<to>second_use_not_sold</to>
+				</connector>
+				<connector uid="533" angle="240.508">
+					<from>&quot;desired_EEE_on_market_(demand)&quot;</from>
+					<to>indicated_production_rate</to>
+				</connector>
+				<connector uid="534" angle="202.935">
+					<from>maximum_production_capacity</from>
+					<to>indicated_production_rate</to>
+				</connector>
+				<connector uid="535" angle="123.013">
+					<from>EEE_on_market</from>
+					<to>indicated_production_rate</to>
+				</connector>
+				<alias font_style="italic" label_side="top" uid="84" x="2781.71" y="2045.58" width="18" height="18">
+					<of>fraction_of_successful_repair</of>
+				</alias>
+				<alias font_style="italic" label_side="center" uid="90" x="4652.05" y="2769.67" width="80" height="100">
+					<of>EEE_hoarded</of>
+				</alias>
+				<alias font_style="italic" uid="95" x="4473.55" y="2710.53" width="18" height="18">
+					<of>population</of>
+				</alias>
+				<alias font_style="italic" uid="129" x="1204.5" y="2383.58" width="18" height="18">
+					<of>average_time_of_early_replacement</of>
+				</alias>
+				<alias font_style="italic" uid="138" x="4427.01" y="745.78" width="18" height="18">
+					<of>Recycling_rate</of>
+				</alias>
+				<alias font_style="italic" uid="201" x="4623.35" y="518.322" width="42" height="42">
+					<of>production_rate</of>
+				</alias>
+				<alias font_style="italic" label_side="top" uid="210" x="1921.83" y="1496.33" width="18" height="18">
+					<of>decision_time_nonfunctional</of>
+				</alias>
+				<alias font_style="italic" label_side="bottom" uid="226" x="1931.89" y="2636.75" width="18" height="18">
+					<of>decision_time_functional</of>
+				</alias>
+				<alias font_style="italic" label_side="center" uid="255" x="409.42" y="2376" width="80" height="100">
+					<of>&quot;EEE_no_longer_functional-3&quot;</of>
+				</alias>
+				<alias font_style="italic" label_side="center" uid="256" x="507.355" y="2376" width="80" height="100">
+					<of>&quot;EEE_out_of_use_functional-3&quot;</of>
+				</alias>
+				<alias font_style="italic" uid="314" x="3482.21" y="3196.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_1_0-12&quot;</of>
+				</alias>
+				<alias font_style="italic" uid="315" x="3552.21" y="3196.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_2_13-24&quot;</of>
+				</alias>
+				<alias font_style="italic" uid="316" x="3622.59" y="3196.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_3_25-36&quot;</of>
+				</alias>
+				<alias font_style="italic" uid="317" x="3691.33" y="3196.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_4_37-48&quot;</of>
+				</alias>
+				<alias font_style="italic" label_side="top" uid="318" x="3760.96" y="3195.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_5_49-60&quot;</of>
+				</alias>
+				<alias font_style="italic" uid="319" x="3830.95" y="3195.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_6_61-72&quot;</of>
+				</alias>
+				<alias font_style="italic" uid="320" x="3901.58" y="3194.25" width="60" height="60">
+					<of>&quot;EEE_in_use_cohort_7_73+&quot;</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="331" x="156.417" y="1643.17" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>total_EEE_in_active_use</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="332" x="4536.05" y="2974.17" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>total_EEE_in_active_use</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="335" x="4460.88" y="1027.83" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>total_EEE_in_active_use</of>
+				</alias>
+				<alias font_style="italic" uid="354" x="868" y="1864.5" width="18" height="18">
+					<of>malfunction_rate_cohort_1</of>
+				</alias>
+				<alias font_style="italic" uid="351" x="1058.42" y="1864.5" width="18" height="18">
+					<of>malfunction_rate_cohort_2</of>
+				</alias>
+				<alias font_style="italic" uid="352" x="1232.53" y="1853.83" width="18" height="18">
+					<of>malfunction_rate_cohort_3</of>
+				</alias>
+				<alias font_style="italic" uid="355" x="1411.81" y="1829.5" width="18" height="18">
+					<of>malfunction_rate_cohort_4</of>
+				</alias>
+				<alias font_style="italic" uid="356" x="1555.67" y="1829.5" width="18" height="18">
+					<of>malfunction_rate_cohort_5</of>
+				</alias>
+				<alias font_style="italic" uid="357" x="1711.29" y="1850.5" width="18" height="18">
+					<of>malfunction_rate_cohort_6</of>
+				</alias>
+				<alias font_style="italic" uid="358" x="1855.5" y="1853.83" width="18" height="18">
+					<of>malfunction_rate_cohort_7</of>
+				</alias>
+				<alias font_style="italic" uid="418" x="523.355" y="2255.25" width="18" height="18">
+					<of>decision_processing_rate_functional</of>
+				</alias>
+				<alias font_style="italic" uid="417" x="363" y="2189" width="18" height="18">
+					<of>&quot;decision_processing_rate_non-functional&quot;</of>
+				</alias>
+				<alias font_style="italic" label_side="center" uid="419" x="310.25" y="2376" width="80" height="100">
+					<of>Tendency_to_repair</of>
+				</alias>
+				<alias font_style="italic" uid="420" x="622.5" y="2377.5" width="18" height="18">
+					<of>fraction_passed_on</of>
+				</alias>
+				<alias font_style="italic" uid="427" x="3482.21" y="3407.5" width="60" height="60">
+					<of>EEE_in_second_use</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="455" x="1043.5" y="1999.75" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>cohort_width</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="456" x="1231" y="1997.25" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>cohort_width</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="457" x="1397.25" y="1992.25" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>cohort_width</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="458" x="1562.25" y="1997.25" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>cohort_width</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="464" x="1721" y="1997.25" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>cohort_width</of>
+				</alias>
+				<alias color="blue" background="white" font_style="italic" uid="505" x="73.5" y="2154.75" width="18" height="18">
+					<shape type="circle" radius="18"/>
+					<of>material_availability_ratio</of>
+				</alias>
+				<alias font_style="italic" uid="506" x="4282.25" y="596.499" width="18" height="18">
+					<of>indicated_production_rate</of>
+				</alias>
+				<alias font_style="italic" uid="513" x="109.5" y="1734.25" width="18" height="18">
+					<of>average_time_of_EEE_in_use</of>
+				</alias>
+				<alias font_style="italic" uid="518" x="4913.5" y="3599.75" width="18" height="18">
+					<of>average_technical_product_life_time</of>
+				</alias>
+				<alias font_style="italic" label_side="top" uid="524" x="3901.58" y="3407.5" width="60" height="60">
+					<of>&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;</of>
+				</alias>
+			</view>
+		</views>
+	</model>
+	<isee:user_controlled>
+		<ent name="fraction of EEE being replaced before end of product life time"/>
+		<ent name="average technical product life time"/>
+		<ent name="desired EEE per capita"/>
+		<ent name="maximum production capacity"/>
+		<ent name="average hoarding time"/>
+	</isee:user_controlled>
+</xmile>
+
