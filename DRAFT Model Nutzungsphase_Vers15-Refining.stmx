@@ -145,9 +145,10 @@ zu detailliert? Müsste Erhebungen für mehrere Altergruppen geben, aber zuminde
 				<units>person</units>
 			</aux>
 			<stock name="EEE on market">
-				<doc>monthly replacement demand (2,81 Million) * Order Fulfilment time (1,5 months)
+				<doc>equilibrium value = total replacement demand × order fulfilment time
+= (NLF_exit × (1-repair_fraction) + OOUF_exit × replacement_fraction) × 1.5 months
 </doc>
-				<eqn>4220000</eqn>
+				<eqn>271590</eqn>
 				<inflow>production_rate</inflow>
 				<outflow>purchase_rate</outflow>
 				<outflow>replacement_purchase_rate</outflow>
@@ -156,7 +157,7 @@ zu detailliert? Müsste Erhebungen für mehrere Altergruppen geben, aber zuminde
 				<units>product</units>
 			</stock>
 			<aux name="average time of early replacement">
-				<eqn>average_technical_product_life_time*&quot;expected_product_life_time_(fraction_of_average_technical_product_life_time)&quot;</eqn>
+				<eqn>average_technical_product_life_time*&quot;expected_product_life_time_(fraction_of_average_technical_product_life_time)&quot;/100</eqn>
 				<units>month</units>
 			</aux>
 			<flow name="production rate">
@@ -171,7 +172,7 @@ indicated_production_rate is now a meaningful standalone variable (answers &quot
 				<units>product/month</units>
 			</flow>
 			<stock name="EEE\nin repair">
-				<eqn>0</eqn>
+				<eqn>32801</eqn>
 				<inflow>to_repair_rate</inflow>
 				<inflow>eventual_repair_after_hoarding_rate</inflow>
 				<outflow>repair_completion_rate</outflow>
@@ -849,7 +850,7 @@ assumption (DATA needed)
 the longer the device is broken, the less likely it is to repair it since it might have been replaced already with a working device and the initial need to fix it has dissipated; possible that a lot later it will be fixed for fun
 
 </doc>
-				<eqn>0</eqn>
+				<eqn>104129</eqn>
 				<inflow>malfunction_out_of_cohort_7</inflow>
 				<inflow>malfunction_out_of_aging_c1</inflow>
 				<inflow>malfunction_out_of_aging_c2</inflow>
@@ -864,14 +865,14 @@ the longer the device is broken, the less likely it is to repair it since it mig
 				<units>product</units>
 			</stock>
 			<stock name="EEE no longer\nfunctional-2">
-				<eqn>0</eqn>
+				<eqn>104129</eqn>
 				<inflow>Delay_2_NLF</inflow>
 				<outflow>Delay_3_NLF</outflow>
 				<non_negative/>
 				<units>product</units>
 			</stock>
 			<stock name="EEE no longer\nfunctional-3">
-				<eqn>0</eqn>
+				<eqn>104129</eqn>
 				<inflow>Delay_3_NLF</inflow>
 				<outflow>to_repair_rate</outflow>
 				<outflow>not_functional_to_hoarding_rate</outflow>
@@ -905,7 +906,7 @@ the longer the device sits in a household unused, the less likely it is to be re
 Why aggregate rather than keeping 7 separate chains? 
 The age of the product was already &quot;used up&quot; by the Weibull hazard rates and obsolescence weights while it was in the cohort chain — that age-dependent behaviour is fully captured there. 
 Once a product exits active use, the decision delay (how long the household waits before doing something) is age-agnostic (altersunabhängig)</doc>
-				<eqn>0</eqn>
+				<eqn>613043</eqn>
 				<inflow>preferential_obsolescence_out_of_c1</inflow>
 				<inflow>preferential_obsolescence_out_of_c2</inflow>
 				<inflow>preferential_obsolescence_out_of_c3</inflow>
@@ -920,14 +921,14 @@ Once a product exits active use, the decision delay (how long the household wait
 				<units>product</units>
 			</stock>
 			<stock name="EEE out of use\nfunctional-2">
-				<eqn>0</eqn>
+				<eqn>613043</eqn>
 				<inflow>Delay_2_OOUF</inflow>
 				<outflow>Delay_3_OOUF</outflow>
 				<non_negative/>
 				<units>product</units>
 			</stock>
 			<stock name="EEE out of use\nfunctional-3">
-				<eqn>0</eqn>
+				<eqn>613043</eqn>
 				<inflow>Delay_3_OOUF</inflow>
 				<inflow>second_use_end_of_use_rate</inflow>
 				<outflow>rate_passing_on_of_EEE</outflow>
@@ -1066,7 +1067,7 @@ graphical function to show that repair used to be more common, when expanding mo
 				<doc>standard aging chain stock:
 aging rate = stock/transit time
 </doc>
-				<eqn>2380000/7</eqn>
+				<eqn>6057703</eqn>
 				<inflow>purchase_rate</inflow>
 				<inflow>replacement_purchase_rate</inflow>
 				<outflow>aging_rate_1to2</outflow>
@@ -1076,7 +1077,7 @@ aging rate = stock/transit time
 				<units>product</units>
 			</stock>
 			<stock name="EEE in use\ncohort 2\n13-24">
-				<eqn>2380000/7</eqn>
+				<eqn>6057703</eqn>
 				<inflow>aging_rate_1to2</inflow>
 				<outflow>aging_rate_2to3</outflow>
 				<outflow>malfunction_out_of_aging_c2</outflow>
@@ -1085,7 +1086,7 @@ aging rate = stock/transit time
 				<units>product</units>
 			</stock>
 			<stock name="EEE in use\ncohort 3\n25-36">
-				<eqn>2380000/7</eqn>
+				<eqn>6057703</eqn>
 				<inflow>aging_rate_2to3</inflow>
 				<outflow>aging_rate_3to4</outflow>
 				<outflow>malfunction_out_of_aging_c3</outflow>
@@ -1094,7 +1095,7 @@ aging rate = stock/transit time
 				<units>product</units>
 			</stock>
 			<stock name="EEE in use\ncohort 4\n37-48">
-				<eqn>2380000/7</eqn>
+				<eqn>6057703</eqn>
 				<inflow>aging_rate_3to4</inflow>
 				<outflow>aging_rate_4to5</outflow>
 				<outflow>malfunction_out_of_aging_c4</outflow>
@@ -1103,7 +1104,7 @@ aging rate = stock/transit time
 				<units>product</units>
 			</stock>
 			<stock name="EEE in use\ncohort 5\n49-60">
-				<eqn>2380000/7</eqn>
+				<eqn>6057703</eqn>
 				<inflow>aging_rate_4to5</inflow>
 				<outflow>aging_rate_5to6</outflow>
 				<outflow>malfunction_out_of_aging_c5</outflow>
@@ -1112,7 +1113,7 @@ aging rate = stock/transit time
 				<units>product</units>
 			</stock>
 			<stock name="EEE in use\ncohort 6\n61-72">
-				<eqn>2380000/7</eqn>
+				<eqn>6057703</eqn>
 				<inflow>aging_rate_5to6</inflow>
 				<outflow>aging_rate_6to7</outflow>
 				<outflow>malfunction_out_of_aging_c6</outflow>
@@ -1121,7 +1122,7 @@ aging rate = stock/transit time
 				<units>product</units>
 			</stock>
 			<stock name="EEE in use\ncohort 7\n73+">
-				<eqn>2380000/7</eqn>
+				<eqn>86653781</eqn>
 				<inflow>aging_rate_6to7</inflow>
 				<outflow>malfunction_out_of_cohort_7</outflow>
 				<outflow>preferential_obsolescence_out_of_c7</outflow>
@@ -1408,7 +1409,7 @@ Adding a 3-cohort aging chain doubles or triples the number of stocks/flows in s
 				<units>dmnl</units>
 			</aux>
 			<stock name="EEE repaired\nreturning to\nfirst user\n(continued first\nuse phase)">
-				<eqn>0</eqn>
+				<eqn>788840</eqn>
 				<inflow>repair_completion_rate</inflow>
 				<outflow>repaired_first_use_malfunction_rate</outflow>
 				<outflow>repaired_first_use_preferential_obsolescence_rate</outflow>
@@ -1436,7 +1437,7 @@ Adding a 3-cohort aging chain doubles or triples the number of stocks/flows in s
 				<units>dmnl</units>
 			</aux>
 			<flow name="repaired first use\npreferential obsolescence rate">
-				<eqn>&quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;*total_preferential_obsolescence_rate*obsolescence_weight_c7</eqn>
+				<eqn>MAX(0, &quot;EEE_repaired_returning_to_first_user_(continued_first_use_phase)&quot;*obsolescence_weight_c7/average_time_of_early_replacement)</eqn>
 				<units>product/month</units>
 			</flow>
 			<aux name="target fraction\ntendency to hoard">
